@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.de_UploadFileCommand = exports.de_UpdateFileCommand = exports.de_UpdateDimensionCommand = exports.de_ServeReleaseV2Command = exports.de_ServeReleaseCommand = exports.de_RequestOrganisationCommand = exports.de_PostLoginCommand = exports.de_ListReleasesCommand = exports.de_ListPackagesCommand = exports.de_ListOrganisationsCommand = exports.de_ListFilesCommand = exports.de_ListFileGroupsCommand = exports.de_ListDimensionsCommand = exports.de_GetUserCommand = exports.de_GetReleaseCommand = exports.de_DeleteDimensionCommand = exports.de_CreateReleaseCommand = exports.de_CreatePackageCommand = exports.de_CreateOrganisationCommand = exports.de_CreateFileCommand = exports.de_CreateDimensionCommand = exports.de_CreateApplicationCommand = exports.se_UploadFileCommand = exports.se_UpdateFileCommand = exports.se_UpdateDimensionCommand = exports.se_ServeReleaseV2Command = exports.se_ServeReleaseCommand = exports.se_RequestOrganisationCommand = exports.se_PostLoginCommand = exports.se_ListReleasesCommand = exports.se_ListPackagesCommand = exports.se_ListOrganisationsCommand = exports.se_ListFilesCommand = exports.se_ListFileGroupsCommand = exports.se_ListDimensionsCommand = exports.se_GetUserCommand = exports.se_GetReleaseCommand = exports.se_DeleteDimensionCommand = exports.se_CreateReleaseCommand = exports.se_CreatePackageCommand = exports.se_CreateOrganisationCommand = exports.se_CreateFileCommand = exports.se_CreateDimensionCommand = exports.se_CreateApplicationCommand = void 0;
+exports.de_PostLoginCommand = exports.de_ListReleasesCommand = exports.de_ListPackagesCommand = exports.de_ListOrganisationsCommand = exports.de_ListFileSetSchemasCommand = exports.de_ListFilesCommand = exports.de_ListFileGroupsCommand = exports.de_ListDimensionsCommand = exports.de_GetUserCommand = exports.de_GetReleaseCommand = exports.de_GetPackageCommand = exports.de_GetFileSetSchemaCommand = exports.de_GetFileSetCommand = exports.de_DeleteDimensionCommand = exports.de_CreateReleaseCommand = exports.de_CreatePackageCommand = exports.de_CreateOrganisationCommand = exports.de_CreateFileSetSchemaCommand = exports.de_CreateFileSetCommand = exports.de_CreateFileCommand = exports.de_CreateDimensionCommand = exports.de_CreateApplicationCommand = exports.se_UploadFileCommand = exports.se_UpdateFileCommand = exports.se_UpdateDimensionCommand = exports.se_ServeReleaseV2Command = exports.se_ServeReleaseCommand = exports.se_RequestOrganisationCommand = exports.se_PostLoginCommand = exports.se_ListReleasesCommand = exports.se_ListPackagesCommand = exports.se_ListOrganisationsCommand = exports.se_ListFileSetSchemasCommand = exports.se_ListFilesCommand = exports.se_ListFileGroupsCommand = exports.se_ListDimensionsCommand = exports.se_GetUserCommand = exports.se_GetReleaseCommand = exports.se_GetPackageCommand = exports.se_GetFileSetSchemaCommand = exports.se_GetFileSetCommand = exports.se_DeleteDimensionCommand = exports.se_CreateReleaseCommand = exports.se_CreatePackageCommand = exports.se_CreateOrganisationCommand = exports.se_CreateFileSetSchemaCommand = exports.se_CreateFileSetCommand = exports.se_CreateFileCommand = exports.se_CreateDimensionCommand = exports.se_CreateApplicationCommand = void 0;
+exports.de_UploadFileCommand = exports.de_UpdateFileCommand = exports.de_UpdateDimensionCommand = exports.de_ServeReleaseV2Command = exports.de_ServeReleaseCommand = exports.de_RequestOrganisationCommand = void 0;
 const AirborneServiceException_1 = require("../models/AirborneServiceException");
 const models_0_1 = require("../models/models_0");
 const core_1 = require("@aws-sdk/core");
@@ -65,6 +66,46 @@ const se_CreateFileCommand = async (input, context) => {
     return b.build();
 };
 exports.se_CreateFileCommand = se_CreateFileCommand;
+const se_CreateFileSetCommand = async (input, context) => {
+    const b = (0, core_2.requestBuilder)(input, context);
+    const headers = (0, smithy_client_1.map)({}, smithy_client_1.isSerializableHeaderValue, {
+        'content-type': 'application/json',
+        [_xo]: input[_o],
+        [_xa]: input[_a],
+    });
+    b.bp("/api/file/set/{name}");
+    b.p('name', () => input.name, '{name}', false);
+    let body;
+    body = JSON.stringify((0, smithy_client_1.take)(input, {
+        'files': _ => (0, smithy_client_1._json)(_),
+        'metadata': _ => se_Document(_, context),
+    }));
+    b.m("POST")
+        .h(headers)
+        .b(body);
+    return b.build();
+};
+exports.se_CreateFileSetCommand = se_CreateFileSetCommand;
+const se_CreateFileSetSchemaCommand = async (input, context) => {
+    const b = (0, core_2.requestBuilder)(input, context);
+    const headers = (0, smithy_client_1.map)({}, smithy_client_1.isSerializableHeaderValue, {
+        'content-type': 'application/json',
+        [_xo]: input[_o],
+        [_xa]: input[_a],
+    });
+    b.bp("/api/file/set");
+    let body;
+    body = JSON.stringify((0, smithy_client_1.take)(input, {
+        'files': _ => (0, smithy_client_1._json)(_),
+        'metadata': _ => se_Document(_, context),
+        'name': [],
+    }));
+    b.m("POST")
+        .h(headers)
+        .b(body);
+    return b.build();
+};
+exports.se_CreateFileSetSchemaCommand = se_CreateFileSetSchemaCommand;
 const se_CreateOrganisationCommand = async (input, context) => {
     const b = (0, core_2.requestBuilder)(input, context);
     const headers = {
@@ -91,6 +132,7 @@ const se_CreatePackageCommand = async (input, context) => {
     b.bp("/api/packages");
     let body;
     body = JSON.stringify((0, smithy_client_1.take)(input, {
+        'file_sets': _ => se_Document(_, context),
         'files': _ => (0, smithy_client_1._json)(_),
         'index': [],
         'tag': [],
@@ -138,6 +180,61 @@ const se_DeleteDimensionCommand = async (input, context) => {
     return b.build();
 };
 exports.se_DeleteDimensionCommand = se_DeleteDimensionCommand;
+const se_GetFileSetCommand = async (input, context) => {
+    const b = (0, core_2.requestBuilder)(input, context);
+    const headers = (0, smithy_client_1.map)({}, smithy_client_1.isSerializableHeaderValue, {
+        [_xo]: input[_o],
+        [_xa]: input[_a],
+    });
+    b.bp("/api/file/set/{name}/versions/{set_version}");
+    b.p('name', () => input.name, '{name}', false);
+    b.p('set_version', () => input.set_version.toString(), '{set_version}', false);
+    let body;
+    b.m("GET")
+        .h(headers)
+        .b(body);
+    return b.build();
+};
+exports.se_GetFileSetCommand = se_GetFileSetCommand;
+const se_GetFileSetSchemaCommand = async (input, context) => {
+    const b = (0, core_2.requestBuilder)(input, context);
+    const headers = (0, smithy_client_1.map)({}, smithy_client_1.isSerializableHeaderValue, {
+        [_xo]: input[_o],
+        [_xa]: input[_a],
+    });
+    b.bp("/api/file/set/{name}");
+    b.p('name', () => input.name, '{name}', false);
+    const query = (0, smithy_client_1.map)({
+        [_p]: [() => input.page !== void 0, () => (input[_p].toString())],
+        [_c]: [() => input.count !== void 0, () => (input[_c].toString())],
+        [_al]: [() => input.all !== void 0, () => (input[_al].toString())],
+    });
+    let body;
+    b.m("GET")
+        .h(headers)
+        .q(query)
+        .b(body);
+    return b.build();
+};
+exports.se_GetFileSetSchemaCommand = se_GetFileSetSchemaCommand;
+const se_GetPackageCommand = async (input, context) => {
+    const b = (0, core_2.requestBuilder)(input, context);
+    const headers = (0, smithy_client_1.map)({}, smithy_client_1.isSerializableHeaderValue, {
+        [_xo]: input[_o],
+        [_xa]: input[_a],
+    });
+    b.bp("/api/packages");
+    const query = (0, smithy_client_1.map)({
+        [_pk]: [, (0, smithy_client_1.expectNonNull)(input[_pk], `package_key`)],
+    });
+    let body;
+    b.m("GET")
+        .h(headers)
+        .q(query)
+        .b(body);
+    return b.build();
+};
+exports.se_GetPackageCommand = se_GetPackageCommand;
 const se_GetReleaseCommand = async (input, context) => {
     const b = (0, core_2.requestBuilder)(input, context);
     const headers = (0, smithy_client_1.map)({}, smithy_client_1.isSerializableHeaderValue, {
@@ -225,6 +322,27 @@ const se_ListFilesCommand = async (input, context) => {
     return b.build();
 };
 exports.se_ListFilesCommand = se_ListFilesCommand;
+const se_ListFileSetSchemasCommand = async (input, context) => {
+    const b = (0, core_2.requestBuilder)(input, context);
+    const headers = (0, smithy_client_1.map)({}, smithy_client_1.isSerializableHeaderValue, {
+        [_xo]: input[_o],
+        [_xa]: input[_a],
+    });
+    b.bp("/api/file/set");
+    const query = (0, smithy_client_1.map)({
+        [_p]: [() => input.page !== void 0, () => (input[_p].toString())],
+        [_c]: [() => input.count !== void 0, () => (input[_c].toString())],
+        [_al]: [() => input.all !== void 0, () => (input[_al].toString())],
+        [_s]: [, input[_s]],
+    });
+    let body;
+    b.m("GET")
+        .h(headers)
+        .q(query)
+        .b(body);
+    return b.build();
+};
+exports.se_ListFileSetSchemasCommand = se_ListFileSetSchemasCommand;
 const se_ListOrganisationsCommand = async (input, context) => {
     const b = (0, core_2.requestBuilder)(input, context);
     const headers = {};
@@ -466,6 +584,43 @@ const de_CreateFileCommand = async (output, context) => {
     return contents;
 };
 exports.de_CreateFileCommand = de_CreateFileCommand;
+const de_CreateFileSetCommand = async (output, context) => {
+    if (output.statusCode !== 200 && output.statusCode >= 300) {
+        return de_CommandError(output, context);
+    }
+    const contents = (0, smithy_client_1.map)({
+        $metadata: deserializeMetadata(output),
+    });
+    const data = (0, smithy_client_1.expectNonNull)(((0, smithy_client_1.expectObject)(await (0, core_1.parseJsonBody)(output.body, context))), "body");
+    const doc = (0, smithy_client_1.take)(data, {
+        'created_at': smithy_client_1.expectString,
+        'files': smithy_client_1._json,
+        'metadata': _ => de_Document(_, context),
+        'version': smithy_client_1.expectInt32,
+    });
+    Object.assign(contents, doc);
+    return contents;
+};
+exports.de_CreateFileSetCommand = de_CreateFileSetCommand;
+const de_CreateFileSetSchemaCommand = async (output, context) => {
+    if (output.statusCode !== 200 && output.statusCode >= 300) {
+        return de_CommandError(output, context);
+    }
+    const contents = (0, smithy_client_1.map)({
+        $metadata: deserializeMetadata(output),
+    });
+    const data = (0, smithy_client_1.expectNonNull)(((0, smithy_client_1.expectObject)(await (0, core_1.parseJsonBody)(output.body, context))), "body");
+    const doc = (0, smithy_client_1.take)(data, {
+        'created_at': smithy_client_1.expectString,
+        'latest_version': smithy_client_1.expectInt32,
+        'name': smithy_client_1.expectString,
+        'total_versions': smithy_client_1.expectLong,
+        'updated_at': smithy_client_1.expectString,
+    });
+    Object.assign(contents, doc);
+    return contents;
+};
+exports.de_CreateFileSetSchemaCommand = de_CreateFileSetSchemaCommand;
 const de_CreateOrganisationCommand = async (output, context) => {
     if (output.statusCode !== 200 && output.statusCode >= 300) {
         return de_CommandError(output, context);
@@ -492,6 +647,7 @@ const de_CreatePackageCommand = async (output, context) => {
     });
     const data = (0, smithy_client_1.expectNonNull)(((0, smithy_client_1.expectObject)(await (0, core_1.parseJsonBody)(output.body, context))), "body");
     const doc = (0, smithy_client_1.take)(data, {
+        'file_sets': smithy_client_1._json,
         'files': smithy_client_1._json,
         'index': smithy_client_1.expectString,
         'tag': smithy_client_1.expectString,
@@ -532,6 +688,63 @@ const de_DeleteDimensionCommand = async (output, context) => {
     return contents;
 };
 exports.de_DeleteDimensionCommand = de_DeleteDimensionCommand;
+const de_GetFileSetCommand = async (output, context) => {
+    if (output.statusCode !== 200 && output.statusCode >= 300) {
+        return de_CommandError(output, context);
+    }
+    const contents = (0, smithy_client_1.map)({
+        $metadata: deserializeMetadata(output),
+    });
+    const data = (0, smithy_client_1.expectNonNull)(((0, smithy_client_1.expectObject)(await (0, core_1.parseJsonBody)(output.body, context))), "body");
+    const doc = (0, smithy_client_1.take)(data, {
+        'created_at': smithy_client_1.expectString,
+        'files': smithy_client_1._json,
+        'metadata': _ => de_Document(_, context),
+        'version': smithy_client_1.expectInt32,
+    });
+    Object.assign(contents, doc);
+    return contents;
+};
+exports.de_GetFileSetCommand = de_GetFileSetCommand;
+const de_GetFileSetSchemaCommand = async (output, context) => {
+    if (output.statusCode !== 200 && output.statusCode >= 300) {
+        return de_CommandError(output, context);
+    }
+    const contents = (0, smithy_client_1.map)({
+        $metadata: deserializeMetadata(output),
+    });
+    const data = (0, smithy_client_1.expectNonNull)(((0, smithy_client_1.expectObject)(await (0, core_1.parseJsonBody)(output.body, context))), "body");
+    const doc = (0, smithy_client_1.take)(data, {
+        'created_at': smithy_client_1.expectString,
+        'name': smithy_client_1.expectString,
+        'total_items': smithy_client_1.expectLong,
+        'total_pages': smithy_client_1.expectInt32,
+        'updated_at': smithy_client_1.expectString,
+        'versions': _ => de_FileSetList(_, context),
+    });
+    Object.assign(contents, doc);
+    return contents;
+};
+exports.de_GetFileSetSchemaCommand = de_GetFileSetSchemaCommand;
+const de_GetPackageCommand = async (output, context) => {
+    if (output.statusCode !== 200 && output.statusCode >= 300) {
+        return de_CommandError(output, context);
+    }
+    const contents = (0, smithy_client_1.map)({
+        $metadata: deserializeMetadata(output),
+    });
+    const data = (0, smithy_client_1.expectNonNull)(((0, smithy_client_1.expectObject)(await (0, core_1.parseJsonBody)(output.body, context))), "body");
+    const doc = (0, smithy_client_1.take)(data, {
+        'file_sets': smithy_client_1._json,
+        'files': smithy_client_1._json,
+        'index': smithy_client_1.expectString,
+        'tag': smithy_client_1.expectString,
+        'version': smithy_client_1.expectInt32,
+    });
+    Object.assign(contents, doc);
+    return contents;
+};
+exports.de_GetPackageCommand = de_GetPackageCommand;
 const de_GetReleaseCommand = async (output, context) => {
     if (output.statusCode !== 200 && output.statusCode >= 300) {
         return de_CommandError(output, context);
@@ -626,6 +839,23 @@ const de_ListFilesCommand = async (output, context) => {
     return contents;
 };
 exports.de_ListFilesCommand = de_ListFilesCommand;
+const de_ListFileSetSchemasCommand = async (output, context) => {
+    if (output.statusCode !== 200 && output.statusCode >= 300) {
+        return de_CommandError(output, context);
+    }
+    const contents = (0, smithy_client_1.map)({
+        $metadata: deserializeMetadata(output),
+    });
+    const data = (0, smithy_client_1.expectNonNull)(((0, smithy_client_1.expectObject)(await (0, core_1.parseJsonBody)(output.body, context))), "body");
+    const doc = (0, smithy_client_1.take)(data, {
+        'data': smithy_client_1._json,
+        'total_items': smithy_client_1.expectLong,
+        'total_pages': smithy_client_1.expectInt32,
+    });
+    Object.assign(contents, doc);
+    return contents;
+};
+exports.de_ListFileSetSchemasCommand = de_ListFileSetSchemasCommand;
 const de_ListOrganisationsCommand = async (output, context) => {
     if (output.statusCode !== 200 && output.statusCode >= 300) {
         return de_CommandError(output, context);
@@ -834,6 +1064,9 @@ const de_CommandError = async (output, context) => {
         case "Unauthorized":
         case "io.airborne.server#Unauthorized":
             throw await de_UnauthorizedRes(parsedOutput, context);
+        case "ConflictError":
+        case "io.airborne.server#ConflictError":
+            throw await de_ConflictErrorRes(parsedOutput, context);
         default:
             const parsedBody = parsedOutput.body;
             return throwDefaultError({
@@ -852,6 +1085,19 @@ const de_BadRequestErrorRes = async (parsedOutput, context) => {
     });
     Object.assign(contents, doc);
     const exception = new models_0_1.BadRequestError({
+        $metadata: deserializeMetadata(parsedOutput),
+        ...contents
+    });
+    return (0, smithy_client_1.decorateServiceException)(exception, parsedOutput.body);
+};
+const de_ConflictErrorRes = async (parsedOutput, context) => {
+    const contents = (0, smithy_client_1.map)({});
+    const data = parsedOutput.body;
+    const doc = (0, smithy_client_1.take)(data, {
+        'message': smithy_client_1.expectString,
+    });
+    Object.assign(contents, doc);
+    const exception = new models_0_1.ConflictError({
         $metadata: deserializeMetadata(parsedOutput),
         ...contents
     });
@@ -985,6 +1231,20 @@ const de_FileResponseList = (output, context) => {
     });
     return retVal;
 };
+const de_FileSet = (output, context) => {
+    return (0, smithy_client_1.take)(output, {
+        'created_at': smithy_client_1.expectString,
+        'files': smithy_client_1._json,
+        'metadata': (_) => de_Document(_, context),
+        'version': smithy_client_1.expectInt32,
+    });
+};
+const de_FileSetList = (output, context) => {
+    const retVal = (output || []).filter((e) => e != null).map((entry) => {
+        return de_FileSet(entry, context);
+    });
+    return retVal;
+};
 const de_GetReleaseConfig = (output, context) => {
     return (0, smithy_client_1.take)(output, {
         'boot_timeout': smithy_client_1.expectInt32,
@@ -1038,6 +1298,7 @@ const _d = "dimension";
 const _fp = "file_path";
 const _o = "organisation";
 const _p = "page";
+const _pk = "package_key";
 const _pp = "per_page";
 const _s = "search";
 const _st = "status";

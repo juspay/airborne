@@ -1859,6 +1859,12 @@
                     "target": "io.airborne.server#CreateFile"
                 },
                 {
+                    "target": "io.airborne.server#CreateFileSet"
+                },
+                {
+                    "target": "io.airborne.server#CreateFileSetSchema"
+                },
+                {
                     "target": "io.airborne.server#CreateOrganisation"
                 },
                 {
@@ -1869,6 +1875,15 @@
                 },
                 {
                     "target": "io.airborne.server#DeleteDimension"
+                },
+                {
+                    "target": "io.airborne.server#GetFileSet"
+                },
+                {
+                    "target": "io.airborne.server#GetFileSetSchema"
+                },
+                {
+                    "target": "io.airborne.server#GetPackage"
                 },
                 {
                     "target": "io.airborne.server#GetRelease"
@@ -1884,6 +1899,9 @@
                 },
                 {
                     "target": "io.airborne.server#ListFiles"
+                },
+                {
+                    "target": "io.airborne.server#ListFileSetSchemas"
                 },
                 {
                     "target": "io.airborne.server#ListOrganisations"
@@ -2006,6 +2024,22 @@
             },
             "traits": {
                 "smithy.api#documentation": "Configuration properties"
+            }
+        },
+        "io.airborne.server#ConflictError": {
+            "type": "structure",
+            "members": {
+                "message": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Conflict error: the request lost a race with a concurrent change; retry it",
+                "smithy.api#error": "client",
+                "smithy.api#httpError": 409
             }
         },
         "io.airborne.server#CreateApplication": {
@@ -2335,6 +2369,163 @@
                 "smithy.api#documentation": "Create file response"
             }
         },
+        "io.airborne.server#CreateFileSet": {
+            "type": "operation",
+            "input": {
+                "target": "io.airborne.server#CreateFileSetRequest"
+            },
+            "output": {
+                "target": "io.airborne.server#FileSet"
+            },
+            "errors": [
+                {
+                    "target": "io.airborne.server#BadRequestError"
+                },
+                {
+                    "target": "io.airborne.server#ConflictError"
+                },
+                {
+                    "target": "io.airborne.server#NotFoundError"
+                },
+                {
+                    "target": "io.airborne.server#Unauthorized"
+                }
+            ],
+            "traits": {
+                "io.airborne.server#requiresauth": {},
+                "smithy.api#documentation": "Create a new file set in a file set schema: an immutable snapshot of the given files with its own metadata. Its version number is assigned automatically. Pass the organisation and application in the x-organisation and x-application headers. Requires a bearer token.",
+                "smithy.api#http": {
+                    "method": "POST",
+                    "uri": "/api/file/set/{name}"
+                },
+                "smithy.api#tags": [
+                    "Files"
+                ]
+            }
+        },
+        "io.airborne.server#CreateFileSetRequest": {
+            "type": "structure",
+            "members": {
+                "name": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Name of the schema to add the file set to",
+                        "smithy.api#httpLabel": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "files": {
+                    "target": "io.airborne.server#FileKeyList",
+                    "traits": {
+                        "smithy.api#documentation": "File keys in the new file set; at least one is required",
+                        "smithy.api#length": {
+                            "min": 1
+                        },
+                        "smithy.api#required": {}
+                    }
+                },
+                "metadata": {
+                    "target": "smithy.api#Document",
+                    "traits": {
+                        "smithy.api#documentation": "Metadata for the new file set (arbitrary JSON object; defaults to {})"
+                    }
+                },
+                "organisation": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Name of the organisation",
+                        "smithy.api#httpHeader": "x-organisation",
+                        "smithy.api#required": {}
+                    }
+                },
+                "application": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Name of the application",
+                        "smithy.api#httpHeader": "x-application",
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Create file set request"
+            }
+        },
+        "io.airborne.server#CreateFileSetSchema": {
+            "type": "operation",
+            "input": {
+                "target": "io.airborne.server#CreateFileSetSchemaRequest"
+            },
+            "output": {
+                "target": "io.airborne.server#FileSetSchema"
+            },
+            "errors": [
+                {
+                    "target": "io.airborne.server#BadRequestError"
+                },
+                {
+                    "target": "io.airborne.server#Unauthorized"
+                }
+            ],
+            "traits": {
+                "io.airborne.server#requiresauth": {},
+                "smithy.api#documentation": "Create a file set schema: a named, versioned collection of files that can be selected together when building packages and releases. Names are unique within the application; the given files and metadata become its first file set (version 1). Every file key must resolve to an existing file. Pass the organisation and application in the x-organisation and x-application headers. Requires a bearer token.",
+                "smithy.api#http": {
+                    "method": "POST",
+                    "uri": "/api/file/set"
+                },
+                "smithy.api#tags": [
+                    "Files"
+                ]
+            }
+        },
+        "io.airborne.server#CreateFileSetSchemaRequest": {
+            "type": "structure",
+            "members": {
+                "name": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Name of the schema, unique within the application",
+                        "smithy.api#required": {}
+                    }
+                },
+                "files": {
+                    "target": "io.airborne.server#FileKeyList",
+                    "traits": {
+                        "smithy.api#documentation": "File keys for its first file set (version 1); at least one is required",
+                        "smithy.api#length": {
+                            "min": 1
+                        },
+                        "smithy.api#required": {}
+                    }
+                },
+                "metadata": {
+                    "target": "smithy.api#Document",
+                    "traits": {
+                        "smithy.api#documentation": "Metadata attached to the first file set (arbitrary JSON object)"
+                    }
+                },
+                "organisation": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Name of the organisation",
+                        "smithy.api#httpHeader": "x-organisation",
+                        "smithy.api#required": {}
+                    }
+                },
+                "application": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Name of the application",
+                        "smithy.api#httpHeader": "x-application",
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Create file set schema request"
+            }
+        },
         "io.airborne.server#CreateOrganisation": {
             "type": "operation",
             "input": {
@@ -2384,7 +2575,7 @@
                 "target": "io.airborne.server#CreatePackageRequest"
             },
             "output": {
-                "target": "io.airborne.server#Package"
+                "target": "io.airborne.server#PackageDetail"
             },
             "errors": [
                 {
@@ -2396,7 +2587,7 @@
             ],
             "traits": {
                 "io.airborne.server#requiresauth": {},
-                "smithy.api#documentation": "Create a package: an index file plus the set of files that make up an OTA bundle. Pass the organisation and application in the x-organisation and x-application headers. Returns the created package with its assigned version. Requires a bearer token.",
+                "smithy.api#documentation": "Create a package: an index file plus the set of files that make up an OTA bundle, optionally including whole file sets (\"file_sets\", one version per schema). Pass the organisation and application in the x-organisation and x-application headers. Returns the created package with its assigned version. Requires a bearer token.",
                 "smithy.api#http": {
                     "method": "POST",
                     "uri": "/api/packages"
@@ -2427,6 +2618,12 @@
                     "traits": {
                         "smithy.api#documentation": "Space Separated file ids to be included in the package",
                         "smithy.api#required": {}
+                    }
+                },
+                "file_sets": {
+                    "target": "smithy.api#Document",
+                    "traits": {
+                        "smithy.api#documentation": "File sets whose files are included, as a JSON array of objects with\n\"name\" (the file set schema) and \"version\", e.g.\n[{\"name\": \"hyperpay-config\", \"version\": 3}]. A package can include only\none version of each schema."
                     }
                 },
                 "organisation": {
@@ -2969,6 +3166,18 @@
                 "smithy.api#documentation": "List of file group versions"
             }
         },
+        "io.airborne.server#FileKeyList": {
+            "type": "list",
+            "member": {
+                "target": "smithy.api#String",
+                "traits": {
+                    "smithy.api#documentation": "A file key"
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "List of file keys, e.g. \"path/to/file@version:3\" or \"path/to/file@tag:latest\""
+            }
+        },
         "io.airborne.server#FileResponseList": {
             "type": "list",
             "member": {
@@ -2979,6 +3188,159 @@
             },
             "traits": {
                 "smithy.api#documentation": "List of file responses"
+            }
+        },
+        "io.airborne.server#FileSet": {
+            "type": "structure",
+            "members": {
+                "version": {
+                    "target": "smithy.api#Integer",
+                    "traits": {
+                        "smithy.api#documentation": "Version number within the schema, starting at 1",
+                        "smithy.api#required": {}
+                    }
+                },
+                "metadata": {
+                    "target": "smithy.api#Document",
+                    "traits": {
+                        "smithy.api#documentation": "Metadata attached to this file set (arbitrary JSON object)",
+                        "smithy.api#required": {}
+                    }
+                },
+                "files": {
+                    "target": "io.airborne.server#FileKeyList",
+                    "traits": {
+                        "smithy.api#documentation": "File keys in this file set, e.g. \"path/to/file@version:3\",\nordered by path then version",
+                        "smithy.api#required": {}
+                    }
+                },
+                "created_at": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "When the file set was created (RFC 3339)",
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "A file set: one immutable version of a file set schema, with its files and its own metadata"
+            }
+        },
+        "io.airborne.server#FileSetList": {
+            "type": "list",
+            "member": {
+                "target": "io.airborne.server#FileSet",
+                "traits": {
+                    "smithy.api#documentation": "A file set"
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "List of file sets, newest first"
+            }
+        },
+        "io.airborne.server#FileSetSchema": {
+            "type": "structure",
+            "members": {
+                "name": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Name of the schema — its identity, unique within the application",
+                        "smithy.api#required": {}
+                    }
+                },
+                "total_versions": {
+                    "target": "smithy.api#Long",
+                    "traits": {
+                        "smithy.api#documentation": "Total number of file sets (versions) in the schema",
+                        "smithy.api#required": {}
+                    }
+                },
+                "latest_version": {
+                    "target": "smithy.api#Integer",
+                    "traits": {
+                        "smithy.api#documentation": "Version number of the latest file set",
+                        "smithy.api#required": {}
+                    }
+                },
+                "created_at": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "When the schema was created (RFC 3339)",
+                        "smithy.api#required": {}
+                    }
+                },
+                "updated_at": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "When the schema last got a new file set (RFC 3339)",
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "A file set schema summary: its name plus its latest file set's version number"
+            }
+        },
+        "io.airborne.server#FileSetSchemaDetail": {
+            "type": "structure",
+            "members": {
+                "name": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Name of the schema — its identity, unique within the application",
+                        "smithy.api#required": {}
+                    }
+                },
+                "versions": {
+                    "target": "io.airborne.server#FileSetList",
+                    "traits": {
+                        "smithy.api#documentation": "One page of the schema's file sets, newest first",
+                        "smithy.api#required": {}
+                    }
+                },
+                "total_items": {
+                    "target": "smithy.api#Long",
+                    "traits": {
+                        "smithy.api#documentation": "Total number of file sets in the schema",
+                        "smithy.api#required": {}
+                    }
+                },
+                "total_pages": {
+                    "target": "smithy.api#Integer",
+                    "traits": {
+                        "smithy.api#documentation": "Total number of pages",
+                        "smithy.api#required": {}
+                    }
+                },
+                "created_at": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "When the schema was created (RFC 3339)",
+                        "smithy.api#required": {}
+                    }
+                },
+                "updated_at": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "When the schema last got a new file set (RFC 3339)",
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "A file set schema with one page of its file sets"
+            }
+        },
+        "io.airborne.server#FileSetSchemaList": {
+            "type": "list",
+            "member": {
+                "target": "io.airborne.server#FileSetSchema",
+                "traits": {
+                    "smithy.api#documentation": "A file set schema"
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "List of file set schemas"
             }
         },
         "io.airborne.server#FileTagResponse": {
@@ -3028,6 +3390,227 @@
             "traits": {
                 "smithy.api#error": "client",
                 "smithy.api#httpError": 403
+            }
+        },
+        "io.airborne.server#GetFileSet": {
+            "type": "operation",
+            "input": {
+                "target": "io.airborne.server#GetFileSetRequest"
+            },
+            "output": {
+                "target": "io.airborne.server#FileSet"
+            },
+            "errors": [
+                {
+                    "target": "io.airborne.server#BadRequestError"
+                },
+                {
+                    "target": "io.airborne.server#NotFoundError"
+                },
+                {
+                    "target": "io.airborne.server#Unauthorized"
+                }
+            ],
+            "traits": {
+                "io.airborne.server#requiresauth": {},
+                "smithy.api#documentation": "Get one file set of a schema, by version number, with its file keys and metadata. Pass the organisation and application in the x-organisation and x-application headers. Requires a bearer token.",
+                "smithy.api#http": {
+                    "method": "GET",
+                    "uri": "/api/file/set/{name}/versions/{set_version}"
+                },
+                "smithy.api#readonly": {},
+                "smithy.api#tags": [
+                    "Files"
+                ]
+            }
+        },
+        "io.airborne.server#GetFileSetRequest": {
+            "type": "structure",
+            "members": {
+                "name": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Name of the schema",
+                        "smithy.api#httpLabel": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "set_version": {
+                    "target": "smithy.api#Integer",
+                    "traits": {
+                        "smithy.api#documentation": "Version number of the file set within the schema",
+                        "smithy.api#httpLabel": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "organisation": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Name of the organisation",
+                        "smithy.api#httpHeader": "x-organisation",
+                        "smithy.api#required": {}
+                    }
+                },
+                "application": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Name of the application",
+                        "smithy.api#httpHeader": "x-application",
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Get file set request"
+            }
+        },
+        "io.airborne.server#GetFileSetSchema": {
+            "type": "operation",
+            "input": {
+                "target": "io.airborne.server#GetFileSetSchemaRequest"
+            },
+            "output": {
+                "target": "io.airborne.server#FileSetSchemaDetail"
+            },
+            "errors": [
+                {
+                    "target": "io.airborne.server#BadRequestError"
+                },
+                {
+                    "target": "io.airborne.server#NotFoundError"
+                },
+                {
+                    "target": "io.airborne.server#Unauthorized"
+                }
+            ],
+            "traits": {
+                "io.airborne.server#requiresauth": {},
+                "smithy.api#documentation": "Get a file set schema by name with one page of its file sets (file keys and metadata per file set), newest first. Pass the organisation and application in the x-organisation and x-application headers. Requires a bearer token.",
+                "smithy.api#http": {
+                    "method": "GET",
+                    "uri": "/api/file/set/{name}"
+                },
+                "smithy.api#readonly": {},
+                "smithy.api#tags": [
+                    "Files"
+                ]
+            }
+        },
+        "io.airborne.server#GetFileSetSchemaRequest": {
+            "type": "structure",
+            "members": {
+                "name": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Name of the schema",
+                        "smithy.api#httpLabel": {},
+                        "smithy.api#required": {}
+                    }
+                },
+                "page": {
+                    "target": "smithy.api#Integer",
+                    "traits": {
+                        "smithy.api#documentation": "Page number for pagination",
+                        "smithy.api#httpQuery": "page"
+                    }
+                },
+                "count": {
+                    "target": "smithy.api#Integer",
+                    "traits": {
+                        "smithy.api#documentation": "Number of file sets per page",
+                        "smithy.api#httpQuery": "count"
+                    }
+                },
+                "all": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#documentation": "If true, fetch all file sets without pagination",
+                        "smithy.api#httpQuery": "all"
+                    }
+                },
+                "organisation": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Name of the organisation",
+                        "smithy.api#httpHeader": "x-organisation",
+                        "smithy.api#required": {}
+                    }
+                },
+                "application": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Name of the application",
+                        "smithy.api#httpHeader": "x-application",
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Get file set schema request"
+            }
+        },
+        "io.airborne.server#GetPackage": {
+            "type": "operation",
+            "input": {
+                "target": "io.airborne.server#GetPackageRequest"
+            },
+            "output": {
+                "target": "io.airborne.server#PackageDetail"
+            },
+            "errors": [
+                {
+                    "target": "io.airborne.server#BadRequestError"
+                },
+                {
+                    "target": "io.airborne.server#NotFoundError"
+                },
+                {
+                    "target": "io.airborne.server#Unauthorized"
+                }
+            ],
+            "traits": {
+                "io.airborne.server#requiresauth": {},
+                "smithy.api#documentation": "Get one package, by version or tag, with its files and the file sets it was built from. Pass the organisation and application in the x-organisation and x-application headers. Requires a bearer token.",
+                "smithy.api#http": {
+                    "method": "GET",
+                    "uri": "/api/packages"
+                },
+                "smithy.api#readonly": {},
+                "smithy.api#tags": [
+                    "Packages"
+                ]
+            }
+        },
+        "io.airborne.server#GetPackageRequest": {
+            "type": "structure",
+            "members": {
+                "package_key": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Which package: \"version:N\" for a version number or \"tag:T\" for a tag\n(defaults to the \"latest\" tag when neither form is given)",
+                        "smithy.api#httpQuery": "package_key",
+                        "smithy.api#required": {}
+                    }
+                },
+                "organisation": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Name of the organisation",
+                        "smithy.api#httpHeader": "x-organisation",
+                        "smithy.api#required": {}
+                    }
+                },
+                "application": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Name of the application",
+                        "smithy.api#httpHeader": "x-application",
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "Get package request"
             }
         },
         "io.airborne.server#GetRelease": {
@@ -3470,6 +4053,116 @@
             },
             "traits": {
                 "smithy.api#documentation": "List file groups response"
+            }
+        },
+        "io.airborne.server#ListFileSetSchemas": {
+            "type": "operation",
+            "input": {
+                "target": "io.airborne.server#ListFileSetSchemasRequest"
+            },
+            "output": {
+                "target": "io.airborne.server#ListFileSetSchemasResponse"
+            },
+            "errors": [
+                {
+                    "target": "io.airborne.server#BadRequestError"
+                },
+                {
+                    "target": "io.airborne.server#Unauthorized"
+                }
+            ],
+            "traits": {
+                "io.airborne.server#requiresauth": {},
+                "smithy.api#documentation": "List the file set schemas of the application, ordered by name. Supports pagination and an optional name search. Pass the organisation and application in the x-organisation and x-application headers. Requires a bearer token.",
+                "smithy.api#http": {
+                    "method": "GET",
+                    "uri": "/api/file/set"
+                },
+                "smithy.api#readonly": {},
+                "smithy.api#tags": [
+                    "Files"
+                ]
+            }
+        },
+        "io.airborne.server#ListFileSetSchemasRequest": {
+            "type": "structure",
+            "members": {
+                "page": {
+                    "target": "smithy.api#Integer",
+                    "traits": {
+                        "smithy.api#documentation": "Page number for pagination",
+                        "smithy.api#httpQuery": "page"
+                    }
+                },
+                "count": {
+                    "target": "smithy.api#Integer",
+                    "traits": {
+                        "smithy.api#documentation": "Number of schemas per page",
+                        "smithy.api#httpQuery": "count"
+                    }
+                },
+                "all": {
+                    "target": "smithy.api#Boolean",
+                    "traits": {
+                        "smithy.api#documentation": "If true, fetch all schemas without pagination",
+                        "smithy.api#httpQuery": "all"
+                    }
+                },
+                "search": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Search query to filter schemas by name",
+                        "smithy.api#httpQuery": "search"
+                    }
+                },
+                "organisation": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Name of the organisation",
+                        "smithy.api#httpHeader": "x-organisation",
+                        "smithy.api#required": {}
+                    }
+                },
+                "application": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Name of the application",
+                        "smithy.api#httpHeader": "x-application",
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "List file set schemas request"
+            }
+        },
+        "io.airborne.server#ListFileSetSchemasResponse": {
+            "type": "structure",
+            "members": {
+                "data": {
+                    "target": "io.airborne.server#FileSetSchemaList",
+                    "traits": {
+                        "smithy.api#documentation": "List of file set schemas",
+                        "smithy.api#required": {}
+                    }
+                },
+                "total_items": {
+                    "target": "smithy.api#Long",
+                    "traits": {
+                        "smithy.api#documentation": "Total number of schemas",
+                        "smithy.api#required": {}
+                    }
+                },
+                "total_pages": {
+                    "target": "smithy.api#Integer",
+                    "traits": {
+                        "smithy.api#documentation": "Total number of pages",
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "List file set schemas response"
             }
         },
         "io.airborne.server#ListFileTags": {
@@ -4070,10 +4763,93 @@
                 "smithy.api#documentation": "Package information"
             }
         },
+        "io.airborne.server#PackageDetail": {
+            "type": "structure",
+            "members": {
+                "tag": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Optional tag identifying the package."
+                    }
+                },
+                "version": {
+                    "target": "smithy.api#Integer",
+                    "traits": {
+                        "smithy.api#documentation": "Version number assigned to the package.",
+                        "smithy.api#required": {}
+                    }
+                },
+                "index": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "File id of the package's index (entry) file.",
+                        "smithy.api#required": {}
+                    }
+                },
+                "files": {
+                    "target": "io.airborne.server#StringList",
+                    "traits": {
+                        "smithy.api#documentation": "File ids included in the package, including the files of its file sets.",
+                        "smithy.api#required": {}
+                    }
+                },
+                "file_sets": {
+                    "target": "io.airborne.server#PackageFileSetList",
+                    "traits": {
+                        "smithy.api#documentation": "File sets the package was built from; empty for a package built without file sets",
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "A package as returned by the package endpoints: its files plus the file\nsets it was built from"
+            }
+        },
+        "io.airborne.server#PackageFileSet": {
+            "type": "structure",
+            "members": {
+                "name": {
+                    "target": "smithy.api#String",
+                    "traits": {
+                        "smithy.api#documentation": "Name of the file set schema",
+                        "smithy.api#required": {}
+                    }
+                },
+                "version": {
+                    "target": "smithy.api#Integer",
+                    "traits": {
+                        "smithy.api#documentation": "Version of the schema (the file set) the package was built from",
+                        "smithy.api#required": {}
+                    }
+                },
+                "files": {
+                    "target": "io.airborne.server#StringList",
+                    "traits": {
+                        "smithy.api#documentation": "File keys of that file set (\"path@version:N\")",
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "A file set a package was built from, with the file keys it contributed"
+            }
+        },
+        "io.airborne.server#PackageFileSetList": {
+            "type": "list",
+            "member": {
+                "target": "io.airborne.server#PackageFileSet",
+                "traits": {
+                    "smithy.api#documentation": "A file set the package was built from"
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "List of the file sets a package was built from"
+            }
+        },
         "io.airborne.server#PackageList": {
             "type": "list",
             "member": {
-                "target": "io.airborne.server#Package"
+                "target": "io.airborne.server#PackageDetail"
             },
             "traits": {
                 "smithy.api#documentation": "List of packages"

@@ -18,6 +18,14 @@ import {
   CreateFileCommandOutput,
 } from "./commands/CreateFileCommand";
 import {
+  CreateFileSetCommandInput,
+  CreateFileSetCommandOutput,
+} from "./commands/CreateFileSetCommand";
+import {
+  CreateFileSetSchemaCommandInput,
+  CreateFileSetSchemaCommandOutput,
+} from "./commands/CreateFileSetSchemaCommand";
+import {
   CreateOrganisationCommandInput,
   CreateOrganisationCommandOutput,
 } from "./commands/CreateOrganisationCommand";
@@ -34,6 +42,18 @@ import {
   DeleteDimensionCommandOutput,
 } from "./commands/DeleteDimensionCommand";
 import {
+  GetFileSetCommandInput,
+  GetFileSetCommandOutput,
+} from "./commands/GetFileSetCommand";
+import {
+  GetFileSetSchemaCommandInput,
+  GetFileSetSchemaCommandOutput,
+} from "./commands/GetFileSetSchemaCommand";
+import {
+  GetPackageCommandInput,
+  GetPackageCommandOutput,
+} from "./commands/GetPackageCommand";
+import {
   GetReleaseCommandInput,
   GetReleaseCommandOutput,
 } from "./commands/GetReleaseCommand";
@@ -49,6 +69,10 @@ import {
   ListFileGroupsCommandInput,
   ListFileGroupsCommandOutput,
 } from "./commands/ListFileGroupsCommand";
+import {
+  ListFileSetSchemasCommandInput,
+  ListFileSetSchemasCommandOutput,
+} from "./commands/ListFileSetSchemasCommand";
 import {
   ListFilesCommandInput,
   ListFilesCommandOutput,
@@ -162,14 +186,20 @@ export type ServiceInputTypes =
   | CreateApplicationCommandInput
   | CreateDimensionCommandInput
   | CreateFileCommandInput
+  | CreateFileSetCommandInput
+  | CreateFileSetSchemaCommandInput
   | CreateOrganisationCommandInput
   | CreatePackageCommandInput
   | CreateReleaseCommandInput
   | DeleteDimensionCommandInput
+  | GetFileSetCommandInput
+  | GetFileSetSchemaCommandInput
+  | GetPackageCommandInput
   | GetReleaseCommandInput
   | GetUserCommandInput
   | ListDimensionsCommandInput
   | ListFileGroupsCommandInput
+  | ListFileSetSchemasCommandInput
   | ListFilesCommandInput
   | ListOrganisationsCommandInput
   | ListPackagesCommandInput
@@ -189,14 +219,20 @@ export type ServiceOutputTypes =
   | CreateApplicationCommandOutput
   | CreateDimensionCommandOutput
   | CreateFileCommandOutput
+  | CreateFileSetCommandOutput
+  | CreateFileSetSchemaCommandOutput
   | CreateOrganisationCommandOutput
   | CreatePackageCommandOutput
   | CreateReleaseCommandOutput
   | DeleteDimensionCommandOutput
+  | GetFileSetCommandOutput
+  | GetFileSetSchemaCommandOutput
+  | GetPackageCommandOutput
   | GetReleaseCommandOutput
   | GetUserCommandOutput
   | ListDimensionsCommandOutput
   | ListFileGroupsCommandOutput
+  | ListFileSetSchemasCommandOutput
   | ListFilesCommandOutput
   | ListOrganisationsCommandOutput
   | ListPackagesCommandOutput

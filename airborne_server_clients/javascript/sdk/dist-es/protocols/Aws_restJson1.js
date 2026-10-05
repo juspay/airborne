@@ -1,5 +1,5 @@
 import { AirborneServiceException as __BaseException } from "../models/AirborneServiceException";
-import { BadRequestError, ForbiddenError, InternalServerError, NotFoundError, Unauthorized, } from "../models/models_0";
+import { BadRequestError, ConflictError, ForbiddenError, InternalServerError, NotFoundError, Unauthorized, } from "../models/models_0";
 import { loadRestJsonErrorCode, parseJsonBody as parseBody, parseJsonErrorBody as parseErrorBody, } from "@aws-sdk/core";
 import { requestBuilder as rb } from "@smithy/core";
 import { decorateServiceException as __decorateServiceException, expectBoolean as __expectBoolean, expectInt32 as __expectInt32, expectLong as __expectLong, expectNonNull as __expectNonNull, expectObject as __expectObject, expectString as __expectString, _json, collectBody, isSerializableHeaderValue, map, take, withBaseException, } from "@smithy/smithy-client";
@@ -59,6 +59,44 @@ export const se_CreateFileCommand = async (input, context) => {
         .b(body);
     return b.build();
 };
+export const se_CreateFileSetCommand = async (input, context) => {
+    const b = rb(input, context);
+    const headers = map({}, isSerializableHeaderValue, {
+        'content-type': 'application/json',
+        [_xo]: input[_o],
+        [_xa]: input[_a],
+    });
+    b.bp("/api/file/set/{name}");
+    b.p('name', () => input.name, '{name}', false);
+    let body;
+    body = JSON.stringify(take(input, {
+        'files': _ => _json(_),
+        'metadata': _ => se_Document(_, context),
+    }));
+    b.m("POST")
+        .h(headers)
+        .b(body);
+    return b.build();
+};
+export const se_CreateFileSetSchemaCommand = async (input, context) => {
+    const b = rb(input, context);
+    const headers = map({}, isSerializableHeaderValue, {
+        'content-type': 'application/json',
+        [_xo]: input[_o],
+        [_xa]: input[_a],
+    });
+    b.bp("/api/file/set");
+    let body;
+    body = JSON.stringify(take(input, {
+        'files': _ => _json(_),
+        'metadata': _ => se_Document(_, context),
+        'name': [],
+    }));
+    b.m("POST")
+        .h(headers)
+        .b(body);
+    return b.build();
+};
 export const se_CreateOrganisationCommand = async (input, context) => {
     const b = rb(input, context);
     const headers = {
@@ -84,6 +122,7 @@ export const se_CreatePackageCommand = async (input, context) => {
     b.bp("/api/packages");
     let body;
     body = JSON.stringify(take(input, {
+        'file_sets': _ => se_Document(_, context),
         'files': _ => _json(_),
         'index': [],
         'tag': [],
@@ -125,6 +164,58 @@ export const se_DeleteDimensionCommand = async (input, context) => {
     let body;
     b.m("DELETE")
         .h(headers)
+        .b(body);
+    return b.build();
+};
+export const se_GetFileSetCommand = async (input, context) => {
+    const b = rb(input, context);
+    const headers = map({}, isSerializableHeaderValue, {
+        [_xo]: input[_o],
+        [_xa]: input[_a],
+    });
+    b.bp("/api/file/set/{name}/versions/{set_version}");
+    b.p('name', () => input.name, '{name}', false);
+    b.p('set_version', () => input.set_version.toString(), '{set_version}', false);
+    let body;
+    b.m("GET")
+        .h(headers)
+        .b(body);
+    return b.build();
+};
+export const se_GetFileSetSchemaCommand = async (input, context) => {
+    const b = rb(input, context);
+    const headers = map({}, isSerializableHeaderValue, {
+        [_xo]: input[_o],
+        [_xa]: input[_a],
+    });
+    b.bp("/api/file/set/{name}");
+    b.p('name', () => input.name, '{name}', false);
+    const query = map({
+        [_p]: [() => input.page !== void 0, () => (input[_p].toString())],
+        [_c]: [() => input.count !== void 0, () => (input[_c].toString())],
+        [_al]: [() => input.all !== void 0, () => (input[_al].toString())],
+    });
+    let body;
+    b.m("GET")
+        .h(headers)
+        .q(query)
+        .b(body);
+    return b.build();
+};
+export const se_GetPackageCommand = async (input, context) => {
+    const b = rb(input, context);
+    const headers = map({}, isSerializableHeaderValue, {
+        [_xo]: input[_o],
+        [_xa]: input[_a],
+    });
+    b.bp("/api/packages");
+    const query = map({
+        [_pk]: [, __expectNonNull(input[_pk], `package_key`)],
+    });
+    let body;
+    b.m("GET")
+        .h(headers)
+        .q(query)
         .b(body);
     return b.build();
 };
@@ -202,6 +293,26 @@ export const se_ListFilesCommand = async (input, context) => {
         [_pp]: [() => input.per_page !== void 0, () => (input[_pp].toString())],
         [_s]: [, input[_s]],
         [_t]: [, input[_t]],
+    });
+    let body;
+    b.m("GET")
+        .h(headers)
+        .q(query)
+        .b(body);
+    return b.build();
+};
+export const se_ListFileSetSchemasCommand = async (input, context) => {
+    const b = rb(input, context);
+    const headers = map({}, isSerializableHeaderValue, {
+        [_xo]: input[_o],
+        [_xa]: input[_a],
+    });
+    b.bp("/api/file/set");
+    const query = map({
+        [_p]: [() => input.page !== void 0, () => (input[_p].toString())],
+        [_c]: [() => input.count !== void 0, () => (input[_c].toString())],
+        [_al]: [() => input.all !== void 0, () => (input[_al].toString())],
+        [_s]: [, input[_s]],
     });
     let body;
     b.m("GET")
@@ -438,6 +549,41 @@ export const de_CreateFileCommand = async (output, context) => {
     Object.assign(contents, doc);
     return contents;
 };
+export const de_CreateFileSetCommand = async (output, context) => {
+    if (output.statusCode !== 200 && output.statusCode >= 300) {
+        return de_CommandError(output, context);
+    }
+    const contents = map({
+        $metadata: deserializeMetadata(output),
+    });
+    const data = __expectNonNull((__expectObject(await parseBody(output.body, context))), "body");
+    const doc = take(data, {
+        'created_at': __expectString,
+        'files': _json,
+        'metadata': _ => de_Document(_, context),
+        'version': __expectInt32,
+    });
+    Object.assign(contents, doc);
+    return contents;
+};
+export const de_CreateFileSetSchemaCommand = async (output, context) => {
+    if (output.statusCode !== 200 && output.statusCode >= 300) {
+        return de_CommandError(output, context);
+    }
+    const contents = map({
+        $metadata: deserializeMetadata(output),
+    });
+    const data = __expectNonNull((__expectObject(await parseBody(output.body, context))), "body");
+    const doc = take(data, {
+        'created_at': __expectString,
+        'latest_version': __expectInt32,
+        'name': __expectString,
+        'total_versions': __expectLong,
+        'updated_at': __expectString,
+    });
+    Object.assign(contents, doc);
+    return contents;
+};
 export const de_CreateOrganisationCommand = async (output, context) => {
     if (output.statusCode !== 200 && output.statusCode >= 300) {
         return de_CommandError(output, context);
@@ -463,6 +609,7 @@ export const de_CreatePackageCommand = async (output, context) => {
     });
     const data = __expectNonNull((__expectObject(await parseBody(output.body, context))), "body");
     const doc = take(data, {
+        'file_sets': _json,
         'files': _json,
         'index': __expectString,
         'tag': __expectString,
@@ -498,6 +645,60 @@ export const de_DeleteDimensionCommand = async (output, context) => {
         $metadata: deserializeMetadata(output),
     });
     await collectBody(output.body, context);
+    return contents;
+};
+export const de_GetFileSetCommand = async (output, context) => {
+    if (output.statusCode !== 200 && output.statusCode >= 300) {
+        return de_CommandError(output, context);
+    }
+    const contents = map({
+        $metadata: deserializeMetadata(output),
+    });
+    const data = __expectNonNull((__expectObject(await parseBody(output.body, context))), "body");
+    const doc = take(data, {
+        'created_at': __expectString,
+        'files': _json,
+        'metadata': _ => de_Document(_, context),
+        'version': __expectInt32,
+    });
+    Object.assign(contents, doc);
+    return contents;
+};
+export const de_GetFileSetSchemaCommand = async (output, context) => {
+    if (output.statusCode !== 200 && output.statusCode >= 300) {
+        return de_CommandError(output, context);
+    }
+    const contents = map({
+        $metadata: deserializeMetadata(output),
+    });
+    const data = __expectNonNull((__expectObject(await parseBody(output.body, context))), "body");
+    const doc = take(data, {
+        'created_at': __expectString,
+        'name': __expectString,
+        'total_items': __expectLong,
+        'total_pages': __expectInt32,
+        'updated_at': __expectString,
+        'versions': _ => de_FileSetList(_, context),
+    });
+    Object.assign(contents, doc);
+    return contents;
+};
+export const de_GetPackageCommand = async (output, context) => {
+    if (output.statusCode !== 200 && output.statusCode >= 300) {
+        return de_CommandError(output, context);
+    }
+    const contents = map({
+        $metadata: deserializeMetadata(output),
+    });
+    const data = __expectNonNull((__expectObject(await parseBody(output.body, context))), "body");
+    const doc = take(data, {
+        'file_sets': _json,
+        'files': _json,
+        'index': __expectString,
+        'tag': __expectString,
+        'version': __expectInt32,
+    });
+    Object.assign(contents, doc);
     return contents;
 };
 export const de_GetReleaseCommand = async (output, context) => {
@@ -585,6 +786,22 @@ export const de_ListFilesCommand = async (output, context) => {
         'page': __expectInt32,
         'per_page': __expectInt32,
         'total': __expectInt32,
+    });
+    Object.assign(contents, doc);
+    return contents;
+};
+export const de_ListFileSetSchemasCommand = async (output, context) => {
+    if (output.statusCode !== 200 && output.statusCode >= 300) {
+        return de_CommandError(output, context);
+    }
+    const contents = map({
+        $metadata: deserializeMetadata(output),
+    });
+    const data = __expectNonNull((__expectObject(await parseBody(output.body, context))), "body");
+    const doc = take(data, {
+        'data': _json,
+        'total_items': __expectLong,
+        'total_pages': __expectInt32,
     });
     Object.assign(contents, doc);
     return contents;
@@ -787,6 +1004,9 @@ const de_CommandError = async (output, context) => {
         case "Unauthorized":
         case "io.airborne.server#Unauthorized":
             throw await de_UnauthorizedRes(parsedOutput, context);
+        case "ConflictError":
+        case "io.airborne.server#ConflictError":
+            throw await de_ConflictErrorRes(parsedOutput, context);
         default:
             const parsedBody = parsedOutput.body;
             return throwDefaultError({
@@ -805,6 +1025,19 @@ const de_BadRequestErrorRes = async (parsedOutput, context) => {
     });
     Object.assign(contents, doc);
     const exception = new BadRequestError({
+        $metadata: deserializeMetadata(parsedOutput),
+        ...contents
+    });
+    return __decorateServiceException(exception, parsedOutput.body);
+};
+const de_ConflictErrorRes = async (parsedOutput, context) => {
+    const contents = map({});
+    const data = parsedOutput.body;
+    const doc = take(data, {
+        'message': __expectString,
+    });
+    Object.assign(contents, doc);
+    const exception = new ConflictError({
         $metadata: deserializeMetadata(parsedOutput),
         ...contents
     });
@@ -938,6 +1171,20 @@ const de_FileResponseList = (output, context) => {
     });
     return retVal;
 };
+const de_FileSet = (output, context) => {
+    return take(output, {
+        'created_at': __expectString,
+        'files': _json,
+        'metadata': (_) => de_Document(_, context),
+        'version': __expectInt32,
+    });
+};
+const de_FileSetList = (output, context) => {
+    const retVal = (output || []).filter((e) => e != null).map((entry) => {
+        return de_FileSet(entry, context);
+    });
+    return retVal;
+};
 const de_GetReleaseConfig = (output, context) => {
     return take(output, {
         'boot_timeout': __expectInt32,
@@ -991,6 +1238,7 @@ const _d = "dimension";
 const _fp = "file_path";
 const _o = "organisation";
 const _p = "page";
+const _pk = "package_key";
 const _pp = "per_page";
 const _s = "search";
 const _st = "status";

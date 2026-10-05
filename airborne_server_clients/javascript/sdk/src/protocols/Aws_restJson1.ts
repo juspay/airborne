@@ -12,6 +12,14 @@ import {
   CreateFileCommandOutput,
 } from "../commands/CreateFileCommand";
 import {
+  CreateFileSetCommandInput,
+  CreateFileSetCommandOutput,
+} from "../commands/CreateFileSetCommand";
+import {
+  CreateFileSetSchemaCommandInput,
+  CreateFileSetSchemaCommandOutput,
+} from "../commands/CreateFileSetSchemaCommand";
+import {
   CreateOrganisationCommandInput,
   CreateOrganisationCommandOutput,
 } from "../commands/CreateOrganisationCommand";
@@ -28,6 +36,18 @@ import {
   DeleteDimensionCommandOutput,
 } from "../commands/DeleteDimensionCommand";
 import {
+  GetFileSetCommandInput,
+  GetFileSetCommandOutput,
+} from "../commands/GetFileSetCommand";
+import {
+  GetFileSetSchemaCommandInput,
+  GetFileSetSchemaCommandOutput,
+} from "../commands/GetFileSetSchemaCommand";
+import {
+  GetPackageCommandInput,
+  GetPackageCommandOutput,
+} from "../commands/GetPackageCommand";
+import {
   GetReleaseCommandInput,
   GetReleaseCommandOutput,
 } from "../commands/GetReleaseCommand";
@@ -43,6 +63,10 @@ import {
   ListFileGroupsCommandInput,
   ListFileGroupsCommandOutput,
 } from "../commands/ListFileGroupsCommand";
+import {
+  ListFileSetSchemasCommandInput,
+  ListFileSetSchemasCommandOutput,
+} from "../commands/ListFileSetSchemasCommand";
 import {
   ListFilesCommandInput,
   ListFilesCommandOutput,
@@ -91,10 +115,12 @@ import { AirborneServiceException as __BaseException } from "../models/AirborneS
 import {
   BadRequestError,
   ConfigProperties,
+  ConflictError,
   CreateFileResponse,
   CreateReleaseRequestConfig,
   CreateReleaseRequestPackage,
   DimensionResponse,
+  FileSet,
   ForbiddenError,
   GetReleaseConfig,
   GetReleaseResponse,
@@ -215,6 +241,58 @@ export const se_CreateFileCommand = async(
 }
 
 /**
+ * serializeAws_restJson1CreateFileSetCommand
+ */
+export const se_CreateFileSetCommand = async(
+  input: CreateFileSetCommandInput,
+  context: __SerdeContext
+): Promise<__HttpRequest> => {
+  const b = rb(input, context);
+  const headers: any = map({}, isSerializableHeaderValue, {
+    'content-type': 'application/json',
+    [_xo]: input[_o]!,
+    [_xa]: input[_a]!,
+  });
+  b.bp("/api/file/set/{name}");
+  b.p('name', () => input.name!, '{name}', false)
+  let body: any;
+  body = JSON.stringify(take(input, {
+    'files': _ => _json(_),
+    'metadata': _ => se_Document(_, context),
+  }));
+  b.m("POST")
+  .h(headers)
+  .b(body);
+  return b.build();
+}
+
+/**
+ * serializeAws_restJson1CreateFileSetSchemaCommand
+ */
+export const se_CreateFileSetSchemaCommand = async(
+  input: CreateFileSetSchemaCommandInput,
+  context: __SerdeContext
+): Promise<__HttpRequest> => {
+  const b = rb(input, context);
+  const headers: any = map({}, isSerializableHeaderValue, {
+    'content-type': 'application/json',
+    [_xo]: input[_o]!,
+    [_xa]: input[_a]!,
+  });
+  b.bp("/api/file/set");
+  let body: any;
+  body = JSON.stringify(take(input, {
+    'files': _ => _json(_),
+    'metadata': _ => se_Document(_, context),
+    'name': [],
+  }));
+  b.m("POST")
+  .h(headers)
+  .b(body);
+  return b.build();
+}
+
+/**
  * serializeAws_restJson1CreateOrganisationCommand
  */
 export const se_CreateOrganisationCommand = async(
@@ -252,6 +330,7 @@ export const se_CreatePackageCommand = async(
   b.bp("/api/packages");
   let body: any;
   body = JSON.stringify(take(input, {
+    'file_sets': _ => se_Document(_, context),
     'files': _ => _json(_),
     'index': [],
     'tag': [],
@@ -307,6 +386,79 @@ export const se_DeleteDimensionCommand = async(
   let body: any;
   b.m("DELETE")
   .h(headers)
+  .b(body);
+  return b.build();
+}
+
+/**
+ * serializeAws_restJson1GetFileSetCommand
+ */
+export const se_GetFileSetCommand = async(
+  input: GetFileSetCommandInput,
+  context: __SerdeContext
+): Promise<__HttpRequest> => {
+  const b = rb(input, context);
+  const headers: any = map({}, isSerializableHeaderValue, {
+    [_xo]: input[_o]!,
+    [_xa]: input[_a]!,
+  });
+  b.bp("/api/file/set/{name}/versions/{set_version}");
+  b.p('name', () => input.name!, '{name}', false)
+  b.p('set_version', () => input.set_version!.toString(), '{set_version}', false)
+  let body: any;
+  b.m("GET")
+  .h(headers)
+  .b(body);
+  return b.build();
+}
+
+/**
+ * serializeAws_restJson1GetFileSetSchemaCommand
+ */
+export const se_GetFileSetSchemaCommand = async(
+  input: GetFileSetSchemaCommandInput,
+  context: __SerdeContext
+): Promise<__HttpRequest> => {
+  const b = rb(input, context);
+  const headers: any = map({}, isSerializableHeaderValue, {
+    [_xo]: input[_o]!,
+    [_xa]: input[_a]!,
+  });
+  b.bp("/api/file/set/{name}");
+  b.p('name', () => input.name!, '{name}', false)
+  const query: any = map({
+    [_p]: [() => input.page !== void 0, () => (input[_p]!.toString())],
+    [_c]: [() => input.count !== void 0, () => (input[_c]!.toString())],
+    [_al]: [() => input.all !== void 0, () => (input[_al]!.toString())],
+  });
+  let body: any;
+  b.m("GET")
+  .h(headers)
+  .q(query)
+  .b(body);
+  return b.build();
+}
+
+/**
+ * serializeAws_restJson1GetPackageCommand
+ */
+export const se_GetPackageCommand = async(
+  input: GetPackageCommandInput,
+  context: __SerdeContext
+): Promise<__HttpRequest> => {
+  const b = rb(input, context);
+  const headers: any = map({}, isSerializableHeaderValue, {
+    [_xo]: input[_o]!,
+    [_xa]: input[_a]!,
+  });
+  b.bp("/api/packages");
+  const query: any = map({
+    [_pk]: [,__expectNonNull(input[_pk]!, `package_key`)],
+  });
+  let body: any;
+  b.m("GET")
+  .h(headers)
+  .q(query)
   .b(body);
   return b.build();
 }
@@ -420,6 +572,33 @@ export const se_ListFilesCommand = async(
     [_pp]: [() => input.per_page !== void 0, () => (input[_pp]!.toString())],
     [_s]: [,input[_s]!],
     [_t]: [,input[_t]!],
+  });
+  let body: any;
+  b.m("GET")
+  .h(headers)
+  .q(query)
+  .b(body);
+  return b.build();
+}
+
+/**
+ * serializeAws_restJson1ListFileSetSchemasCommand
+ */
+export const se_ListFileSetSchemasCommand = async(
+  input: ListFileSetSchemasCommandInput,
+  context: __SerdeContext
+): Promise<__HttpRequest> => {
+  const b = rb(input, context);
+  const headers: any = map({}, isSerializableHeaderValue, {
+    [_xo]: input[_o]!,
+    [_xa]: input[_a]!,
+  });
+  b.bp("/api/file/set");
+  const query: any = map({
+    [_p]: [() => input.page !== void 0, () => (input[_p]!.toString())],
+    [_c]: [() => input.count !== void 0, () => (input[_c]!.toString())],
+    [_al]: [() => input.all !== void 0, () => (input[_al]!.toString())],
+    [_s]: [,input[_s]!],
   });
   let body: any;
   b.m("GET")
@@ -752,6 +931,55 @@ export const de_CreateFileCommand = async(
 }
 
 /**
+ * deserializeAws_restJson1CreateFileSetCommand
+ */
+export const de_CreateFileSetCommand = async(
+  output: __HttpResponse,
+  context: __SerdeContext
+): Promise<CreateFileSetCommandOutput> => {
+  if (output.statusCode !== 200 && output.statusCode >= 300) {
+    return de_CommandError(output, context);
+  }
+  const contents: any = map({
+    $metadata: deserializeMetadata(output),
+  });
+  const data: Record<string, any> = __expectNonNull((__expectObject(await parseBody(output.body, context))), "body");
+  const doc = take(data, {
+    'created_at': __expectString,
+    'files': _json,
+    'metadata': _ => de_Document(_, context),
+    'version': __expectInt32,
+  });
+  Object.assign(contents, doc);
+  return contents;
+}
+
+/**
+ * deserializeAws_restJson1CreateFileSetSchemaCommand
+ */
+export const de_CreateFileSetSchemaCommand = async(
+  output: __HttpResponse,
+  context: __SerdeContext
+): Promise<CreateFileSetSchemaCommandOutput> => {
+  if (output.statusCode !== 200 && output.statusCode >= 300) {
+    return de_CommandError(output, context);
+  }
+  const contents: any = map({
+    $metadata: deserializeMetadata(output),
+  });
+  const data: Record<string, any> = __expectNonNull((__expectObject(await parseBody(output.body, context))), "body");
+  const doc = take(data, {
+    'created_at': __expectString,
+    'latest_version': __expectInt32,
+    'name': __expectString,
+    'total_versions': __expectLong,
+    'updated_at': __expectString,
+  });
+  Object.assign(contents, doc);
+  return contents;
+}
+
+/**
  * deserializeAws_restJson1CreateOrganisationCommand
  */
 export const de_CreateOrganisationCommand = async(
@@ -789,6 +1017,7 @@ export const de_CreatePackageCommand = async(
   });
   const data: Record<string, any> = __expectNonNull((__expectObject(await parseBody(output.body, context))), "body");
   const doc = take(data, {
+    'file_sets': _json,
     'files': _json,
     'index': __expectString,
     'tag': __expectString,
@@ -838,6 +1067,81 @@ export const de_DeleteDimensionCommand = async(
     $metadata: deserializeMetadata(output),
   });
   await collectBody(output.body, context);
+  return contents;
+}
+
+/**
+ * deserializeAws_restJson1GetFileSetCommand
+ */
+export const de_GetFileSetCommand = async(
+  output: __HttpResponse,
+  context: __SerdeContext
+): Promise<GetFileSetCommandOutput> => {
+  if (output.statusCode !== 200 && output.statusCode >= 300) {
+    return de_CommandError(output, context);
+  }
+  const contents: any = map({
+    $metadata: deserializeMetadata(output),
+  });
+  const data: Record<string, any> = __expectNonNull((__expectObject(await parseBody(output.body, context))), "body");
+  const doc = take(data, {
+    'created_at': __expectString,
+    'files': _json,
+    'metadata': _ => de_Document(_, context),
+    'version': __expectInt32,
+  });
+  Object.assign(contents, doc);
+  return contents;
+}
+
+/**
+ * deserializeAws_restJson1GetFileSetSchemaCommand
+ */
+export const de_GetFileSetSchemaCommand = async(
+  output: __HttpResponse,
+  context: __SerdeContext
+): Promise<GetFileSetSchemaCommandOutput> => {
+  if (output.statusCode !== 200 && output.statusCode >= 300) {
+    return de_CommandError(output, context);
+  }
+  const contents: any = map({
+    $metadata: deserializeMetadata(output),
+  });
+  const data: Record<string, any> = __expectNonNull((__expectObject(await parseBody(output.body, context))), "body");
+  const doc = take(data, {
+    'created_at': __expectString,
+    'name': __expectString,
+    'total_items': __expectLong,
+    'total_pages': __expectInt32,
+    'updated_at': __expectString,
+    'versions': _ => de_FileSetList(_, context),
+  });
+  Object.assign(contents, doc);
+  return contents;
+}
+
+/**
+ * deserializeAws_restJson1GetPackageCommand
+ */
+export const de_GetPackageCommand = async(
+  output: __HttpResponse,
+  context: __SerdeContext
+): Promise<GetPackageCommandOutput> => {
+  if (output.statusCode !== 200 && output.statusCode >= 300) {
+    return de_CommandError(output, context);
+  }
+  const contents: any = map({
+    $metadata: deserializeMetadata(output),
+  });
+  const data: Record<string, any> = __expectNonNull((__expectObject(await parseBody(output.body, context))), "body");
+  const doc = take(data, {
+    'file_sets': _json,
+    'files': _json,
+    'index': __expectString,
+    'tag': __expectString,
+    'version': __expectInt32,
+  });
+  Object.assign(contents, doc);
   return contents;
 }
 
@@ -960,6 +1264,29 @@ export const de_ListFilesCommand = async(
     'page': __expectInt32,
     'per_page': __expectInt32,
     'total': __expectInt32,
+  });
+  Object.assign(contents, doc);
+  return contents;
+}
+
+/**
+ * deserializeAws_restJson1ListFileSetSchemasCommand
+ */
+export const de_ListFileSetSchemasCommand = async(
+  output: __HttpResponse,
+  context: __SerdeContext
+): Promise<ListFileSetSchemasCommandOutput> => {
+  if (output.statusCode !== 200 && output.statusCode >= 300) {
+    return de_CommandError(output, context);
+  }
+  const contents: any = map({
+    $metadata: deserializeMetadata(output),
+  });
+  const data: Record<string, any> = __expectNonNull((__expectObject(await parseBody(output.body, context))), "body");
+  const doc = take(data, {
+    'data': _json,
+    'total_items': __expectLong,
+    'total_pages': __expectInt32,
   });
   Object.assign(contents, doc);
   return contents;
@@ -1239,6 +1566,9 @@ const de_CommandError = async(
     case "Unauthorized":
     case "io.airborne.server#Unauthorized":
       throw await de_UnauthorizedRes(parsedOutput, context);
+    case "ConflictError":
+    case "io.airborne.server#ConflictError":
+      throw await de_ConflictErrorRes(parsedOutput, context);
     default:
       const parsedBody = parsedOutput.body;
       return throwDefaultError({
@@ -1265,6 +1595,27 @@ const de_CommandError = async(
     });
     Object.assign(contents, doc);
     const exception = new BadRequestError({
+      $metadata: deserializeMetadata(parsedOutput),
+      ...contents
+    });
+    return __decorateServiceException(exception, parsedOutput.body);
+  };
+
+  /**
+   * deserializeAws_restJson1ConflictErrorRes
+   */
+  const de_ConflictErrorRes = async (
+    parsedOutput: any,
+    context: __SerdeContext
+  ): Promise<ConflictError> => {
+    const contents: any = map({
+    });
+    const data: any = parsedOutput.body;
+    const doc = take(data, {
+      'message': __expectString,
+    });
+    Object.assign(contents, doc);
+    const exception = new ConflictError({
       $metadata: deserializeMetadata(parsedOutput),
       ...contents
     });
@@ -1399,6 +1750,8 @@ const de_CommandError = async(
     }, {});
   }
 
+  // se_FileKeyList omitted.
+
   // se_StringList omitted.
 
   /**
@@ -1506,6 +1859,8 @@ const de_CommandError = async(
 
   // de_FileGroupVersionList omitted.
 
+  // de_FileKeyList omitted.
+
   /**
    * deserializeAws_restJson1FileResponseList
    */
@@ -1518,6 +1873,38 @@ const de_CommandError = async(
     });
     return retVal;
   }
+
+  /**
+   * deserializeAws_restJson1FileSet
+   */
+  const de_FileSet = (
+    output: any,
+    context: __SerdeContext
+  ): FileSet => {
+    return take(output, {
+      'created_at': __expectString,
+      'files': _json,
+      'metadata': (_: any) => de_Document(_, context),
+      'version': __expectInt32,
+    }) as any;
+  }
+
+  /**
+   * deserializeAws_restJson1FileSetList
+   */
+  const de_FileSetList = (
+    output: any,
+    context: __SerdeContext
+  ): (FileSet)[] => {
+    const retVal = (output || []).filter((e: any) => e != null).map((entry: any) => {
+      return de_FileSet(entry, context);
+    });
+    return retVal;
+  }
+
+  // de_FileSetSchema omitted.
+
+  // de_FileSetSchemaList omitted.
 
   /**
    * deserializeAws_restJson1GetReleaseConfig
@@ -1570,6 +1957,12 @@ const de_CommandError = async(
   // de_Organisations omitted.
 
   // de_Package omitted.
+
+  // de_PackageDetail omitted.
+
+  // de_PackageFileSet omitted.
+
+  // de_PackageFileSetList omitted.
 
   // de_PackageList omitted.
 
@@ -1628,6 +2021,7 @@ const de_CommandError = async(
   const _fp = "file_path";
   const _o = "organisation";
   const _p = "page";
+  const _pk = "package_key";
   const _pp = "per_page";
   const _s = "search";
   const _st = "status";

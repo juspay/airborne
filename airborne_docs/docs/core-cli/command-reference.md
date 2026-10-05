@@ -282,11 +282,127 @@ airborne-core-cli ListFileGroups \
 | `--tags`         | string  | No       | Comma-separated tags to filter by.   |
 | `--token`        | string  | Yes      | Bearer token for authentication.     |
 
+## File set
+
+A **file set schema** is a named, versioned collection of files that can be picked as a unit when building a package. Each version of a schema is a **file set**: an immutable snapshot of file keys (`path@version:N` or `path@tag:T`) with its own metadata. Adding a file set to a schema never changes its earlier file sets.
+
+### CreateFileSetSchema
+
+Create a file set schema. The given files and metadata become its first file set (version 1). Names are unique within the application, at least one file is required, and every file key must resolve to an existing file.
+
+```bash
+airborne-core-cli CreateFileSetSchema \
+  --name <name> \
+  --files <file-key-1> <file-key-2> \
+  --organisation <organisation> \
+  --application <application> \
+  --token <access-token> \
+  [--metadata <json>]
+```
+
+| Parameter        | Type     | Required | Description                                                          |
+| ---------------- | -------- | -------- | -------------------------------------------------------------------- |
+| `--name`         | string   | Yes      | Name of the schema, unique within the application.                   |
+| `--files`        | string[] | Yes      | Space-separated file keys for the first file set (at least one).     |
+| `--metadata`     | document | No       | Metadata as a stringified JSON object or a `@file.json` attachment.  |
+| `--organisation` | string   | Yes      | Name of the organisation.                                            |
+| `--application`  | string   | Yes      | Name of the application.                                             |
+| `--token`        | string   | Yes      | Bearer token for authentication.                                     |
+
+### ListFileSetSchemas
+
+List the file set schemas of an application, ordered by name. Each schema includes its file set count and its latest version number; use `GetFileSet` for a file set's files.
+
+```bash
+airborne-core-cli ListFileSetSchemas \
+  --organisation <organisation> \
+  --application <application> \
+  --token <access-token> \
+  [--page <page>]
+```
+
+| Parameter        | Type    | Required | Description                               |
+| ---------------- | ------- | -------- | ----------------------------------------- |
+| `--organisation` | string  | Yes      | Name of the organisation.                 |
+| `--application`  | string  | Yes      | Name of the application.                  |
+| `--page`         | integer | No       | Page number for pagination (default: 1).  |
+| `--count`        | integer | No       | Number of schemas per page (default: 10). |
+| `--search`       | string  | No       | Filter schemas by name.                   |
+| `--all`          | boolean | No       | Fetch all schemas without pagination.     |
+| `--token`        | string  | Yes      | Bearer token for authentication.          |
+
+### GetFileSetSchema
+
+Get a file set schema and one page of its file sets, newest first. Each file set lists its files as keys (`path@version:N`). The response includes `total_items` (the number of file sets) and `total_pages`.
+
+```bash
+airborne-core-cli GetFileSetSchema \
+  --name <name> \
+  --organisation <organisation> \
+  --application <application> \
+  --token <access-token> \
+  [--page <page>]
+```
+
+| Parameter        | Type    | Required | Description                                  |
+| ---------------- | ------- | -------- | -------------------------------------------- |
+| `--name`         | string  | Yes      | Name of the schema.                          |
+| `--page`         | integer | No       | Page number for pagination (default: 1).     |
+| `--count`        | integer | No       | Number of file sets per page (default: 10).  |
+| `--all`          | boolean | No       | Fetch all file sets without pagination.      |
+| `--organisation` | string  | Yes      | Name of the organisation.                    |
+| `--application`  | string  | Yes      | Name of the application.                     |
+| `--token`        | string  | Yes      | Bearer token for authentication.             |
+
+### CreateFileSet
+
+Create a new immutable file set in a schema. Its version number is assigned automatically, and at least one file is required.
+
+```bash
+airborne-core-cli CreateFileSet \
+  --name <name> \
+  --files <file-key-1> <file-key-2> \
+  --organisation <organisation> \
+  --application <application> \
+  --token <access-token> \
+  [--metadata <json>]
+```
+
+| Parameter        | Type     | Required | Description                                                        |
+| ---------------- | -------- | -------- | ------------------------------------------------------------------ |
+| `--name`         | string   | Yes      | Name of the schema to add the file set to.                         |
+| `--files`        | string[] | Yes      | Space-separated file keys in the new file set (at least one).      |
+| `--metadata`     | document | No       | Metadata for the new file set (defaults to `{}`).                  |
+| `--organisation` | string   | Yes      | Name of the organisation.                                          |
+| `--application`  | string   | Yes      | Name of the application.                                           |
+| `--token`        | string   | Yes      | Bearer token for authentication.                                   |
+
+### GetFileSet
+
+Get one file set of a schema, by version number, with its file keys (`path@version:N`) and metadata.
+
+```bash
+airborne-core-cli GetFileSet \
+  --name <name> \
+  --set_version <set_version> \
+  --organisation <organisation> \
+  --application <application> \
+  --token <access-token>
+```
+
+| Parameter        | Type    | Required | Description                                  |
+| ---------------- | ------- | -------- | -------------------------------------------- |
+| `--name`         | string  | Yes      | Name of the schema.                          |
+| `--set_version`  | integer | Yes      | Version number of the file set in the schema. |
+| `--organisation` | string  | Yes      | Name of the organisation.                    |
+| `--application`  | string  | Yes      | Name of the application.                     |
+| `--token`        | string  | Yes      | Bearer token for authentication.             |
+
 ## Package
 
 ### CreatePackage
 
-Create a deployable package from a set of files.
+Create a deployable package from a set of files, optionally including whole file sets. The response includes `file_sets`: the file sets the package was built from, each with its file keys.
 
 ```bash
 airborne-core-cli CreatePackage \
@@ -295,21 +411,53 @@ airborne-core-cli CreatePackage \
   --organisation <organisation> \
   --application <application> \
   --token <access-token> \
-  [--tag <tag>]
+  [--tag <tag>] \
+  [--file_sets '[{"name":"<schema>","version":<n>}]']
 ```
 
 | Parameter        | Type     | Required | Description                                         |
 | ---------------- | -------- | -------- | --------------------------------------------------- |
 | `--index`        | string   | Yes      | Index file ID.                                      |
 | `--files`        | string[] | Yes      | Space-separated file IDs to include in the package. |
+| `--file_sets`    | document | No       | File sets to include, as a JSON array of `{"name", "version"}` objects (the schema name and its version) or a `@file.json` attachment. A package can include only one version of each schema. |
 | `--organisation` | string   | Yes      | Name of the organisation.                           |
 | `--application`  | string   | Yes      | Name of the application.                            |
 | `--tag`          | string   | No       | Tag for the package.                                |
 | `--token`        | string   | Yes      | Bearer token for authentication.                    |
 
+For example, to build a package from the index file plus version 3 of the `hyperpay-config` file set schema (with no individual files, `--files` can be left out):
+
+```bash
+airborne-core-cli CreatePackage \
+  --index index.android.bundle@version:2 \
+  --file_sets '[{"name":"hyperpay-config","version":3}]' \
+  --organisation <organisation> \
+  --application <application> \
+  --token <access-token>
+```
+
+### GetPackage
+
+Get one package, by version or tag, with its files and the file sets it was built from.
+
+```bash
+airborne-core-cli GetPackage \
+  --package_key <package-key> \
+  --organisation <organisation> \
+  --application <application> \
+  --token <access-token>
+```
+
+| Parameter        | Type   | Required | Description                                                                                  |
+| ---------------- | ------ | -------- | -------------------------------------------------------------------------------------------- |
+| `--package_key`  | string | Yes      | `version:N` for a version number or `tag:T` for a tag; anything else means the `latest` tag. |
+| `--organisation` | string | Yes      | Name of the organisation.                                                                    |
+| `--application`  | string | Yes      | Name of the application.                                                                     |
+| `--token`        | string | Yes      | Bearer token for authentication.                                                             |
+
 ### ListPackages
 
-List all packages for an application.
+List all packages for an application. Each package includes `file_sets`, the file sets it was built from.
 
 ```bash
 airborne-core-cli ListPackages \
