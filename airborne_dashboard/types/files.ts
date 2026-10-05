@@ -57,3 +57,54 @@ export type ListTagsQuery = {
   count?: number;
   search?: string;
 };
+
+// File set schemas — a schema is a named, versioned collection of files, and
+// each of its versions is an immutable file set. Membership references rows in
+// the files table, so a file does not belong to a schema and may appear in any
+// number of file sets, or none.
+/** A file of a file set, parsed from its key (`path@version:N`). */
+export type FileSetMember = {
+  file_path: string;
+  version: number;
+};
+
+/** One file set: an immutable version of a schema. */
+export type FileSet = {
+  version: number;
+  metadata: Record<string, unknown>;
+  /** File keys (`path@version:N`), ordered by path then version */
+  files: string[];
+  created_at: string;
+};
+
+/** Schema list summary: fetch its latest file set for the files. */
+export type FileSetSchema = {
+  /** Unique within the application — the schema's identity */
+  name: string;
+  total_versions: number;
+  latest_version: number;
+  created_at: string;
+  updated_at: string;
+};
+
+/** A file set picked for a package: a schema pinned to a version, with that file set's files. */
+export type SelectedFileSet = {
+  name: string;
+  version: number;
+  files: FileSetMember[];
+};
+
+export type FileSetSchemaDetail = {
+  name: string;
+  versions: FileSet[];
+  total_items: number;
+  total_pages: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type FileSetSchemasResponse = {
+  data: FileSetSchema[];
+  total_items: number;
+  total_pages: number;
+};

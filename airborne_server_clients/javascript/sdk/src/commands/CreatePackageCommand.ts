@@ -6,7 +6,7 @@ import {
 } from "../AirborneClient";
 import {
   CreatePackageRequest,
-  Package,
+  PackageDetail,
 } from "../models/models_0";
 import {
   de_CreatePackageCommand,
@@ -32,10 +32,10 @@ export interface CreatePackageCommandInput extends CreatePackageRequest {}
  *
  * The output of {@link CreatePackageCommand}.
  */
-export interface CreatePackageCommandOutput extends Package, __MetadataBearer {}
+export interface CreatePackageCommandOutput extends PackageDetail, __MetadataBearer {}
 
 /**
- * Create a package: an index file plus the set of files that make up an OTA bundle. Pass the organisation and application in the x-organisation and x-application headers. Returns the created package with its assigned version. Requires a bearer token.
+ * Create a package: an index file plus the set of files that make up an OTA bundle, optionally including whole file sets ("file_sets", one version per schema). Pass the organisation and application in the x-organisation and x-application headers. Returns the created package with its assigned version. Requires a bearer token.
  * @example
  * Use a bare-bones client and the command you need to make an API call.
  * ```javascript
@@ -48,17 +48,27 @@ export interface CreatePackageCommandOutput extends Package, __MetadataBearer {}
  *   files: [ // StringList // required
  *     "STRING_VALUE",
  *   ],
+ *   file_sets: "DOCUMENT_VALUE",
  *   organisation: "STRING_VALUE", // required
  *   application: "STRING_VALUE", // required
  * };
  * const command = new CreatePackageCommand(input);
  * const response = await client.send(command);
- * // { // Package
+ * // { // PackageDetail
  * //   tag: "STRING_VALUE",
  * //   version: Number("int"), // required
  * //   index: "STRING_VALUE", // required
  * //   files: [ // StringList // required
  * //     "STRING_VALUE",
+ * //   ],
+ * //   file_sets: [ // PackageFileSetList // required
+ * //     { // PackageFileSet
+ * //       name: "STRING_VALUE", // required
+ * //       version: Number("int"), // required
+ * //       files: [ // required
+ * //         "STRING_VALUE",
+ * //       ],
+ * //     },
  * //   ],
  * // };
  *
@@ -109,7 +119,7 @@ export class CreatePackageCommand extends $Command.classBuilder<CreatePackageCom
 declare protected static __types: {
   api: {
       input: CreatePackageRequest;
-      output: Package;
+      output: PackageDetail;
   };
   sdk: {
       input: CreatePackageCommandInput;

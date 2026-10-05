@@ -54,12 +54,21 @@ export interface ListPackagesCommandOutput extends ListPackagesResponse, __Metad
  * const response = await client.send(command);
  * // { // ListPackagesResponse
  * //   data: [ // PackageList // required
- * //     { // Package
+ * //     { // PackageDetail
  * //       tag: "STRING_VALUE",
  * //       version: Number("int"), // required
  * //       index: "STRING_VALUE", // required
  * //       files: [ // StringList // required
  * //         "STRING_VALUE",
+ * //       ],
+ * //       file_sets: [ // PackageFileSetList // required
+ * //         { // PackageFileSet
+ * //           name: "STRING_VALUE", // required
+ * //           version: Number("int"), // required
+ * //           files: [ // required
+ * //             "STRING_VALUE",
+ * //           ],
+ * //         },
  * //       ],
  * //     },
  * //   ],
