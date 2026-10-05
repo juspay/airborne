@@ -524,6 +524,35 @@ pub async fn check_non_concluded_releases(
     Ok(non_concluded_exists)
 }
 
+/// The first file path that appears at two versions, as (path, lower,
+/// higher). A device keeps one file per path, so a release can carry only
+/// one version of each; the same file seen twice is not a clash.
+fn path_with_two_versions(files: &[FileEntry]) -> Option<(String, i32, i32)> {
+    let mut version_by_path: HashMap<&str, i32> = HashMap::new();
+    for file in files {
+        match version_by_path.insert(&file.file_path, file.version) {
+            Some(prev) if prev != file.version => {
+                return Some((
+                    file.file_path.clone(),
+                    prev.min(file.version),
+                    prev.max(file.version),
+                ));
+            }
+            _ => {}
+        }
+    }
+    None
+}
+
+/// Drop exact repeats of a file key, keeping the first-seen order. Other
+/// versions of the same path are kept; `path_with_two_versions` decides them.
+fn unique_keys(keys: Vec<String>) -> Vec<String> {
+    let mut seen = HashSet::new();
+    keys.into_iter()
+        .filter(|k| seen.insert(k.clone()))
+        .collect()
+}
+
 pub async fn build_overrides(
     req: &Json<CreateReleaseRequest>,
     superposition_org_id: String,
@@ -759,6 +788,8 @@ pub async fn build_overrides(
                 None,
             )
         };
+    // The same resource key listed twice is kept once.
+    let final_resources = final_resources.map(unique_keys);
 
     info!(
         "Final: {:?}",
@@ -791,6 +822,15 @@ pub async fn build_overrides(
         return Err(ABError::InternalServerError(
             "Some files were missing in DB".to_string(),
         ));
+    }
+
+    // Package files, index and resources together: one version per path.
+    if let Some((path, lower, higher)) = path_with_two_versions(&files) {
+        return Err(ABError::BadRequest(format!(
+            "File '{}' is included in this release at version {} and version {}; \
+             a release can contain only one version of a file",
+            path, lower, higher
+        )));
     }
 
     let config_version = uuid::Uuid::new_v4().to_string();
@@ -1030,4 +1070,94 @@ pub async fn list_experiments_by_context(
         ABError::InternalServerError("Failed to list experiments from Superposition".to_string())
     })?;
     Ok(experiments_list)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn file(path: &str, version: i32) -> FileEntry {
+        FileEntry {
+            id: uuid::Uuid::new_v4(),
+            app_id: "app".to_string(),
+            org_id: "org".to_string(),
+            version,
+            tag: None,
+            url: format!("https://cdn.example.com/{}", path),
+            file_path: path.to_string(),
+            size: 1,
+            checksum: "sum".to_string(),
+            metadata: serde_json::json!({}),
+            created_at: DateTime::<Utc>::from_timestamp(0, 0).unwrap(),
+        }
+    }
+
+    fn keys(list: &[&str]) -> Vec<String> {
+        list.iter().map(|k| k.to_string()).collect()
+    }
+
+    // --- path_with_two_versions: a release holds one version per path ---
+
+    #[test]
+    fn two_versions_of_one_path_are_reported() {
+        let files = vec![
+            file("config/hyperpay.json", 2),
+            file("index.js", 1),
+            file("config/hyperpay.json", 1),
+        ];
+        assert_eq!(
+            path_with_two_versions(&files),
+            Some(("config/hyperpay.json".to_string(), 1, 2))
+        );
+    }
+
+    #[test]
+    fn resource_clashing_with_a_package_file_is_reported() {
+        // The package brings logo.png v1; a resource asks for v3.
+        let files = vec![
+            file("index.js", 1),
+            file("logo.png", 1),
+            file("logo.png", 3),
+        ];
+        assert_eq!(
+            path_with_two_versions(&files),
+            Some(("logo.png".to_string(), 1, 3))
+        );
+    }
+
+    #[test]
+    fn same_file_twice_is_not_a_clash() {
+        let files = vec![file("a.js", 1), file("a.js", 1)];
+        assert_eq!(path_with_two_versions(&files), None);
+    }
+
+    #[test]
+    fn different_paths_are_not_a_clash() {
+        let files = vec![file("a.js", 1), file("b.js", 2), file("c.js", 3)];
+        assert_eq!(path_with_two_versions(&files), None);
+    }
+
+    #[test]
+    fn no_files_is_not_a_clash() {
+        assert_eq!(path_with_two_versions(&[]), None);
+    }
+
+    // --- unique_keys: an exact repeat is kept once ---
+
+    #[test]
+    fn exact_repeats_are_kept_once_in_order() {
+        assert_eq!(
+            unique_keys(keys(&["b@version:1", "a@version:2", "b@version:1"])),
+            keys(&["b@version:1", "a@version:2"])
+        );
+    }
+
+    #[test]
+    fn other_versions_of_a_path_are_both_kept() {
+        // The one-version-per-path check, not dedupe, decides these.
+        assert_eq!(
+            unique_keys(keys(&["a@version:1", "a@version:2"])),
+            keys(&["a@version:1", "a@version:2"])
+        );
+    }
 }

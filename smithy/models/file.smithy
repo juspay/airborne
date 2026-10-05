@@ -451,3 +451,318 @@ operation ListFileGroups {
         BadRequestError
     ]
 }
+
+// ─── File Sets ───
+// A file set schema is a named, versioned collection of files; each of its
+// versions is an immutable file set. Files do not belong to a schema: a file
+// may appear in any number of file sets, or none.
+
+/// List of file keys, e.g. "path/to/file@version:3" or "path/to/file@tag:latest"
+list FileKeyList {
+    /// A file key
+    member: String
+}
+
+/// A file set: one immutable version of a file set schema, with its files and its own metadata
+structure FileSet {
+    /// Version number within the schema, starting at 1
+    @required
+    version: Integer
+
+    /// Metadata attached to this file set (arbitrary JSON object)
+    @required
+    metadata: Document
+
+    /// File keys in this file set, e.g. "path/to/file@version:3",
+    /// ordered by path then version
+    @required
+    files: FileKeyList
+
+    /// When the file set was created (RFC 3339)
+    @required
+    created_at: String
+}
+
+/// List of file sets, newest first
+list FileSetList {
+    /// A file set
+    member: FileSet
+}
+
+/// A file set schema summary: its name plus its latest file set's version number
+structure FileSetSchema {
+    /// Name of the schema — its identity, unique within the application
+    @required
+    name: String
+
+    /// Total number of file sets (versions) in the schema
+    @required
+    total_versions: Long
+
+    /// Version number of the latest file set
+    @required
+    latest_version: Integer
+
+    /// When the schema was created (RFC 3339)
+    @required
+    created_at: String
+
+    /// When the schema last got a new file set (RFC 3339)
+    @required
+    updated_at: String
+}
+
+/// A file set schema with one page of its file sets
+structure FileSetSchemaDetail {
+    /// Name of the schema — its identity, unique within the application
+    @required
+    name: String
+
+    /// One page of the schema's file sets, newest first
+    @required
+    versions: FileSetList
+
+    /// Total number of file sets in the schema
+    @required
+    total_items: Long
+
+    /// Total number of pages
+    @required
+    total_pages: Integer
+
+    /// When the schema was created (RFC 3339)
+    @required
+    created_at: String
+
+    /// When the schema last got a new file set (RFC 3339)
+    @required
+    updated_at: String
+}
+
+/// List of file set schemas
+list FileSetSchemaList {
+    /// A file set schema
+    member: FileSetSchema
+}
+
+/// Create file set schema request
+structure CreateFileSetSchemaRequest {
+    /// Name of the schema, unique within the application
+    @required
+    name: String
+
+    /// File keys for its first file set (version 1); at least one is required
+    @required
+    @length(min: 1)
+    files: FileKeyList
+
+    /// Metadata attached to the first file set (arbitrary JSON object)
+    metadata: Document
+
+    /// Name of the organisation
+    @httpHeader("x-organisation")
+    @required
+    organisation: String
+
+    /// Name of the application
+    @httpHeader("x-application")
+    @required
+    application: String
+}
+
+/// Get file set schema request
+structure GetFileSetSchemaRequest {
+    /// Name of the schema
+    @required
+    @httpLabel
+    name: String
+
+    /// Page number for pagination
+    @httpQuery("page")
+    page: Integer
+
+    /// Number of file sets per page
+    @httpQuery("count")
+    count: Integer
+
+    /// If true, fetch all file sets without pagination
+    @httpQuery("all")
+    all: Boolean
+
+    /// Name of the organisation
+    @httpHeader("x-organisation")
+    @required
+    organisation: String
+
+    /// Name of the application
+    @httpHeader("x-application")
+    @required
+    application: String
+}
+
+/// List file set schemas request
+structure ListFileSetSchemasRequest {
+    /// Page number for pagination
+    @httpQuery("page")
+    page: Integer
+
+    /// Number of schemas per page
+    @httpQuery("count")
+    count: Integer
+
+    /// If true, fetch all schemas without pagination
+    @httpQuery("all")
+    all: Boolean
+
+    /// Search query to filter schemas by name
+    @httpQuery("search")
+    search: String
+
+    /// Name of the organisation
+    @httpHeader("x-organisation")
+    @required
+    organisation: String
+
+    /// Name of the application
+    @httpHeader("x-application")
+    @required
+    application: String
+}
+
+/// List file set schemas response
+structure ListFileSetSchemasResponse {
+    /// List of file set schemas
+    @required
+    data: FileSetSchemaList
+
+    /// Total number of schemas
+    @required
+    total_items: Long
+
+    /// Total number of pages
+    @required
+    total_pages: Integer
+}
+
+/// Create file set request
+structure CreateFileSetRequest {
+    /// Name of the schema to add the file set to
+    @required
+    @httpLabel
+    name: String
+
+    /// File keys in the new file set; at least one is required
+    @required
+    @length(min: 1)
+    files: FileKeyList
+
+    /// Metadata for the new file set (arbitrary JSON object; defaults to {})
+    metadata: Document
+
+    /// Name of the organisation
+    @httpHeader("x-organisation")
+    @required
+    organisation: String
+
+    /// Name of the application
+    @httpHeader("x-application")
+    @required
+    application: String
+}
+
+/// Get file set request
+structure GetFileSetRequest {
+    /// Name of the schema
+    @required
+    @httpLabel
+    name: String
+
+    // Not named `version`: the generated CLI's own --version flag would
+    // capture that option.
+    /// Version number of the file set within the schema
+    @required
+    @httpLabel
+    set_version: Integer
+
+    /// Name of the organisation
+    @httpHeader("x-organisation")
+    @required
+    organisation: String
+
+    /// Name of the application
+    @httpHeader("x-application")
+    @required
+    application: String
+}
+
+/// Create a new file set in a file set schema: an immutable snapshot of the given files with its own metadata. Its version number is assigned automatically. Pass the organisation and application in the x-organisation and x-application headers. Requires a bearer token.
+@tags(["Files"])
+@http(method: "POST", uri: "/api/file/set/{name}")
+@requiresauth
+operation CreateFileSet {
+    input: CreateFileSetRequest
+    output: FileSet
+    errors: [
+        Unauthorized
+        BadRequestError
+        NotFoundError
+        ConflictError
+    ]
+}
+
+/// Get one file set of a schema, by version number, with its file keys and metadata. Pass the organisation and application in the x-organisation and x-application headers. Requires a bearer token.
+@tags(["Files"])
+@http(method: "GET", uri: "/api/file/set/{name}/versions/{set_version}")
+@requiresauth
+@readonly
+operation GetFileSet {
+    input: GetFileSetRequest
+    output: FileSet
+    errors: [
+        Unauthorized
+        BadRequestError
+        NotFoundError
+    ]
+}
+
+/// Create a file set schema: a named, versioned collection of files that can be selected together when building packages and releases. Names are unique within the application; the given files and metadata become its first file set (version 1). Every file key must resolve to an existing file. Pass the organisation and application in the x-organisation and x-application headers. Requires a bearer token.
+@tags(["Files"])
+@http(method: "POST", uri: "/api/file/set")
+@requiresauth
+operation CreateFileSetSchema {
+    input: CreateFileSetSchemaRequest
+    output: FileSetSchema
+    errors: [
+        Unauthorized
+        BadRequestError
+    ]
+}
+
+/// List the file set schemas of the application, ordered by name. Supports pagination and an optional name search. Pass the organisation and application in the x-organisation and x-application headers. Requires a bearer token.
+@tags(["Files"])
+@http(method: "GET", uri: "/api/file/set")
+@requiresauth
+@readonly
+operation ListFileSetSchemas {
+    input: ListFileSetSchemasRequest
+    output: ListFileSetSchemasResponse
+    errors: [
+        Unauthorized
+        BadRequestError
+    ]
+}
+
+/// Get a file set schema by name with one page of its file sets (file keys and metadata per file set), newest first. Pass the organisation and application in the x-organisation and x-application headers. Requires a bearer token.
+@tags(["Files"])
+@http(method: "GET", uri: "/api/file/set/{name}")
+@requiresauth
+@readonly
+operation GetFileSetSchema {
+    input: GetFileSetSchemaRequest
+    output: FileSetSchemaDetail
+    errors: [
+        Unauthorized
+        BadRequestError
+        NotFoundError
+    ]
+}

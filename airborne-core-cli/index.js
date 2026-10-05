@@ -1,6 +1,6 @@
 import { Command } from "commander";
 import path from "path";
-import { CreateApplicationAction, CreateDimensionAction, CreateFileAction, CreateOrganisationAction, CreatePackageAction, CreateReleaseAction, DeleteDimensionAction, GetReleaseAction, GetUserAction, ListDimensionsAction, ListFileGroupsAction, ListFilesAction, ListOrganisationsAction, ListPackagesAction, ListReleasesAction, PostLoginAction, RequestOrganisationAction, ServeReleaseAction, ServeReleaseV2Action, UpdateDimensionAction, UpdateFileAction, UploadFileAction } from "./action.js";
+import { CreateApplicationAction, CreateDimensionAction, CreateFileAction, CreateFileSetAction, CreateFileSetSchemaAction, CreateOrganisationAction, CreatePackageAction, CreateReleaseAction, DeleteDimensionAction, GetFileSetAction, GetFileSetSchemaAction, GetPackageAction, GetReleaseAction, GetUserAction, ListDimensionsAction, ListFileGroupsAction, ListFilesAction, ListFileSetSchemasAction, ListOrganisationsAction, ListPackagesAction, ListReleasesAction, PostLoginAction, RequestOrganisationAction, ServeReleaseAction, ServeReleaseV2Action, UpdateDimensionAction, UpdateFileAction, UploadFileAction } from "./action.js";
 import { promises as fsPromises } from "fs";
 import fs from "fs";
 import { fileURLToPath } from 'url';
@@ -364,6 +364,186 @@ JSON file format (params.json):
 
 
 program
+  .command("CreateFileSet")
+  .argument('[params_file]', 'JSON file containing all parameters (use @params.json format)')
+ .option("--name <name>", "name parameter")
+ .option("--files <files...>", "files parameter", [])
+ .option("--metadata <metadata>", "metadata parameter", (value) => {
+  try {
+    if (value.startsWith("@")) {
+      return readJsonFile(value.slice(1));
+    }
+    return JSON.parse(value);
+  } catch (err) {
+    throw new Error("--metadata must be valid JSON or a @file.json path");
+  }
+})
+ .option("--organisation <organisation>", "organisation parameter")
+ .option("--application <application>", "application parameter")
+ .option("--token <token>", "Bearer token for authentication")
+  .description(`
+ Create a new file set in a file set schema: an immutable snapshot of the given files with its own metadata. Its version number is assigned automatically. Pass the organisation and application in the x-organisation and x-application headers. Requires a bearer token.:
+
+Usage 1 - Individual options:
+  $ airborne-core-cli CreateFileSet \\
+     --name <name> \\
+     --files <files> \\
+     --organisation <organisation> \\
+     --application <application> \\
+     --token <string> \\
+     [--metadata <json|@file.json>]
+
+Usage 2 - JSON file:
+  airborne-core-cli CreateFileSet @file.json
+
+Usage 3 - Mixed Usage:
+  $ airborne-core-cli CreateFileSet @params.json --name <value> --files <value> --token <value>
+
+Parameters:
+    --name <string> (required) : Name of the schema to add the file set to
+    --files [<string>] (required) : File keys in the new file set; at least one is required
+    --metadata <document> (optional) : Metadata for the new file set (arbitrary JSON object; defaults to {})
+    --organisation <string> (required) : Name of the organisation
+    --application <string> (required) : Name of the application
+    --token <string> (required) : Bearer token for authentication
+
+`)
+  .usage('<action> [options]')
+  .addHelpText('after', `
+Examples:
+
+1. Using individual options:
+   $ airborne-core-cli CreateFileSet \\
+     --name <name> \\
+     --files <files> \\
+     --organisation <organisation> \\
+     --application <application> \\
+     --token <string> \\
+     [--metadata <json|@file.json>]
+
+2. Using JSON file:
+   $ airborne-core-cli CreateFileSet @params.json
+
+3. Mixed approach (JSON file + CLI overrides):
+   $ airborne-core-cli CreateFileSet @params.json --name <value> --files <value> --token <value>
+
+JSON file format (params.json):
+{
+  "name": "example_name",
+  "files": "example_files",
+  "metadata": {
+    "example_key": "example_value",
+    "version": "1.0.0"
+  },
+  "organisation": "example_organisation",
+  "application": "example_application",
+  "token": "your_bearer_token_here"
+}`)
+  .action(async (paramsFile, options) => {
+    try {
+      
+      const output = await CreateFileSetAction(paramsFile, options);
+      console.log(printColoredJSON(output));
+      process.exit(0);
+    } catch (err) {
+      console.error("Error message:", err.message);
+      console.error("Error executing:", printColoredJSON(err));
+      process.exit(1);
+    }
+  });
+
+
+program
+  .command("CreateFileSetSchema")
+  .argument('[params_file]', 'JSON file containing all parameters (use @params.json format)')
+ .option("--name <name>", "name parameter")
+ .option("--files <files...>", "files parameter", [])
+ .option("--metadata <metadata>", "metadata parameter", (value) => {
+  try {
+    if (value.startsWith("@")) {
+      return readJsonFile(value.slice(1));
+    }
+    return JSON.parse(value);
+  } catch (err) {
+    throw new Error("--metadata must be valid JSON or a @file.json path");
+  }
+})
+ .option("--organisation <organisation>", "organisation parameter")
+ .option("--application <application>", "application parameter")
+ .option("--token <token>", "Bearer token for authentication")
+  .description(`
+ Create a file set schema: a named, versioned collection of files that can be selected together when building packages and releases. Names are unique within the application; the given files and metadata become its first file set (version 1). Every file key must resolve to an existing file. Pass the organisation and application in the x-organisation and x-application headers. Requires a bearer token.:
+
+Usage 1 - Individual options:
+  $ airborne-core-cli CreateFileSetSchema \\
+     --name <name> \\
+     --files <files> \\
+     --organisation <organisation> \\
+     --application <application> \\
+     --token <string> \\
+     [--metadata <json|@file.json>]
+
+Usage 2 - JSON file:
+  airborne-core-cli CreateFileSetSchema @file.json
+
+Usage 3 - Mixed Usage:
+  $ airborne-core-cli CreateFileSetSchema @params.json --name <value> --files <value> --token <value>
+
+Parameters:
+    --name <string> (required) : Name of the schema, unique within the application
+    --files [<string>] (required) : File keys for its first file set (version 1); at least one is required
+    --metadata <document> (optional) : Metadata attached to the first file set (arbitrary JSON object)
+    --organisation <string> (required) : Name of the organisation
+    --application <string> (required) : Name of the application
+    --token <string> (required) : Bearer token for authentication
+
+`)
+  .usage('<action> [options]')
+  .addHelpText('after', `
+Examples:
+
+1. Using individual options:
+   $ airborne-core-cli CreateFileSetSchema \\
+     --name <name> \\
+     --files <files> \\
+     --organisation <organisation> \\
+     --application <application> \\
+     --token <string> \\
+     [--metadata <json|@file.json>]
+
+2. Using JSON file:
+   $ airborne-core-cli CreateFileSetSchema @params.json
+
+3. Mixed approach (JSON file + CLI overrides):
+   $ airborne-core-cli CreateFileSetSchema @params.json --name <value> --files <value> --token <value>
+
+JSON file format (params.json):
+{
+  "name": "example_name",
+  "files": "example_files",
+  "metadata": {
+    "example_key": "example_value",
+    "version": "1.0.0"
+  },
+  "organisation": "example_organisation",
+  "application": "example_application",
+  "token": "your_bearer_token_here"
+}`)
+  .action(async (paramsFile, options) => {
+    try {
+      
+      const output = await CreateFileSetSchemaAction(paramsFile, options);
+      console.log(printColoredJSON(output));
+      process.exit(0);
+    } catch (err) {
+      console.error("Error message:", err.message);
+      console.error("Error executing:", printColoredJSON(err));
+      process.exit(1);
+    }
+  });
+
+
+program
   .command("CreateOrganisation")
   .argument('[params_file]', 'JSON file containing all parameters (use @params.json format)')
  .option("--name <name>", "name parameter")
@@ -427,11 +607,21 @@ program
  .option("--index <index>", "index parameter")
  .option("--tag <tag>", "tag parameter")
  .option("--files <files...>", "files parameter", [])
+ .option("--file_sets <file_sets>", "file_sets parameter", (value) => {
+  try {
+    if (value.startsWith("@")) {
+      return readJsonFile(value.slice(1));
+    }
+    return JSON.parse(value);
+  } catch (err) {
+    throw new Error("--file_sets must be valid JSON or a @file.json path");
+  }
+})
  .option("--organisation <organisation>", "organisation parameter")
  .option("--application <application>", "application parameter")
  .option("--token <token>", "Bearer token for authentication")
   .description(`
- Create a package: an index file plus the set of files that make up an OTA bundle. Pass the organisation and application in the x-organisation and x-application headers. Returns the created package with its assigned version. Requires a bearer token.:
+ Create a package: an index file plus the set of files that make up an OTA bundle, optionally including whole file sets ("file_sets", one version per schema). Pass the organisation and application in the x-organisation and x-application headers. Returns the created package with its assigned version. Requires a bearer token.:
 
 Usage 1 - Individual options:
   $ airborne-core-cli CreatePackage \\
@@ -452,6 +642,10 @@ Parameters:
     --index <string> (required) : Index file id
     --tag <string> (optional) : Optional tag to identify the package.
     --files [<string>] (required) : Space Separated file ids to be included in the package
+    --file_sets <document> (optional) : File sets whose files are included, as a JSON array of objects with
+"name" (the file set schema) and "version", e.g.
+[{"name": "hyperpay-config", "version": 3}]. A package can include only
+one version of each schema.
     --organisation <string> (required) : Name of the organisation
     --application <string> (required) : Name of the application
     --token <string> (required) : Bearer token for authentication
@@ -481,6 +675,10 @@ JSON file format (params.json):
   "index": "example_index",
   "tag": "example_tag",
   "files": "example_files",
+  "file_sets": {
+    "example_key": "example_value",
+    "version": "1.0.0"
+  },
   "organisation": "example_organisation",
   "application": "example_application",
   "token": "your_bearer_token_here"
@@ -647,6 +845,249 @@ JSON file format (params.json):
     try {
       
       const output = await DeleteDimensionAction(paramsFile, options);
+      console.log(printColoredJSON(output));
+      process.exit(0);
+    } catch (err) {
+      console.error("Error message:", err.message);
+      console.error("Error executing:", printColoredJSON(err));
+      process.exit(1);
+    }
+  });
+
+
+program
+  .command("GetFileSet")
+  .argument('[params_file]', 'JSON file containing all parameters (use @params.json format)')
+ .option("--name <name>", "name parameter")
+ .option("--set_version <set_version>", "set_version parameter", (value) => {
+  const parsed = parseInt(value, 10);
+  if (isNaN(parsed)) {
+    throw new Error("--set_version must be a valid integer");
+  }
+  return parsed;
+})
+ .option("--organisation <organisation>", "organisation parameter")
+ .option("--application <application>", "application parameter")
+ .option("--token <token>", "Bearer token for authentication")
+  .description(`
+ Get one file set of a schema, by version number, with its file keys and metadata. Pass the organisation and application in the x-organisation and x-application headers. Requires a bearer token.:
+
+Usage 1 - Individual options:
+  $ airborne-core-cli GetFileSet \\
+     --name <name> \\
+     --set_version <set_version> \\
+     --organisation <organisation> \\
+     --application <application> \\
+     --token <string>
+
+Usage 2 - JSON file:
+  airborne-core-cli GetFileSet @file.json
+
+Usage 3 - Mixed Usage:
+  $ airborne-core-cli GetFileSet @params.json --name <value> --set_version <value> --token <value>
+
+Parameters:
+    --name <string> (required) : Name of the schema
+    --set_version <integer> (required) : Version number of the file set within the schema
+    --organisation <string> (required) : Name of the organisation
+    --application <string> (required) : Name of the application
+    --token <string> (required) : Bearer token for authentication
+
+`)
+  .usage('<action> [options]')
+  .addHelpText('after', `
+Examples:
+
+1. Using individual options:
+   $ airborne-core-cli GetFileSet \\
+     --name <name> \\
+     --set_version <set_version> \\
+     --organisation <organisation> \\
+     --application <application> \\
+     --token <string>
+
+2. Using JSON file:
+   $ airborne-core-cli GetFileSet @params.json
+
+3. Mixed approach (JSON file + CLI overrides):
+   $ airborne-core-cli GetFileSet @params.json --name <value> --set_version <value> --token <value>
+
+JSON file format (params.json):
+{
+  "name": "example_name",
+  "set_version": 123,
+  "organisation": "example_organisation",
+  "application": "example_application",
+  "token": "your_bearer_token_here"
+}`)
+  .action(async (paramsFile, options) => {
+    try {
+      
+      const output = await GetFileSetAction(paramsFile, options);
+      console.log(printColoredJSON(output));
+      process.exit(0);
+    } catch (err) {
+      console.error("Error message:", err.message);
+      console.error("Error executing:", printColoredJSON(err));
+      process.exit(1);
+    }
+  });
+
+
+program
+  .command("GetFileSetSchema")
+  .argument('[params_file]', 'JSON file containing all parameters (use @params.json format)')
+ .option("--name <name>", "name parameter")
+ .option("--page <page>", "page parameter", (value) => {
+  const parsed = parseInt(value, 10);
+  if (isNaN(parsed)) {
+    throw new Error("--page must be a valid integer");
+  }
+  return parsed;
+})
+ .option("--count <count>", "count parameter", (value) => {
+  const parsed = parseInt(value, 10);
+  if (isNaN(parsed)) {
+    throw new Error("--count must be a valid integer");
+  }
+  return parsed;
+})
+ .option("--all <all>", "all parameter", (value) => {
+  if (value.toLowerCase() === 'true') return true;
+  if (value.toLowerCase() === 'false') return false;
+  throw new Error("--all must be true or false");
+})
+ .option("--organisation <organisation>", "organisation parameter")
+ .option("--application <application>", "application parameter")
+ .option("--token <token>", "Bearer token for authentication")
+  .description(`
+ Get a file set schema by name with one page of its file sets (file keys and metadata per file set), newest first. Pass the organisation and application in the x-organisation and x-application headers. Requires a bearer token.:
+
+Usage 1 - Individual options:
+  $ airborne-core-cli GetFileSetSchema \\
+     --name <name> \\
+     --organisation <organisation> \\
+     --application <application> \\
+     --token <string> \\
+     [--page <page>]
+
+Usage 2 - JSON file:
+  airborne-core-cli GetFileSetSchema @file.json
+
+Usage 3 - Mixed Usage:
+  $ airborne-core-cli GetFileSetSchema @params.json --name <value> --page <value> --token <value>
+
+Parameters:
+    --name <string> (required) : Name of the schema
+    --page <integer> (optional) : Page number for pagination
+    --count <integer> (optional) : Number of file sets per page
+    --all <boolean> (optional) : If true, fetch all file sets without pagination
+    --organisation <string> (required) : Name of the organisation
+    --application <string> (required) : Name of the application
+    --token <string> (required) : Bearer token for authentication
+
+`)
+  .usage('<action> [options]')
+  .addHelpText('after', `
+Examples:
+
+1. Using individual options:
+   $ airborne-core-cli GetFileSetSchema \\
+     --name <name> \\
+     --organisation <organisation> \\
+     --application <application> \\
+     --token <string> \\
+     [--page <page>]
+
+2. Using JSON file:
+   $ airborne-core-cli GetFileSetSchema @params.json
+
+3. Mixed approach (JSON file + CLI overrides):
+   $ airborne-core-cli GetFileSetSchema @params.json --name <value> --page <value> --token <value>
+
+JSON file format (params.json):
+{
+  "name": "example_name",
+  "page": 123,
+  "count": 123,
+  "all": "example_all",
+  "organisation": "example_organisation",
+  "application": "example_application",
+  "token": "your_bearer_token_here"
+}`)
+  .action(async (paramsFile, options) => {
+    try {
+      
+      const output = await GetFileSetSchemaAction(paramsFile, options);
+      console.log(printColoredJSON(output));
+      process.exit(0);
+    } catch (err) {
+      console.error("Error message:", err.message);
+      console.error("Error executing:", printColoredJSON(err));
+      process.exit(1);
+    }
+  });
+
+
+program
+  .command("GetPackage")
+  .argument('[params_file]', 'JSON file containing all parameters (use @params.json format)')
+ .option("--package_key <package_key>", "package_key parameter")
+ .option("--organisation <organisation>", "organisation parameter")
+ .option("--application <application>", "application parameter")
+ .option("--token <token>", "Bearer token for authentication")
+  .description(`
+ Get one package, by version or tag, with its files and the file sets it was built from. Pass the organisation and application in the x-organisation and x-application headers. Requires a bearer token.:
+
+Usage 1 - Individual options:
+  $ airborne-core-cli GetPackage \\
+     --package_key <package_key> \\
+     --organisation <organisation> \\
+     --application <application> \\
+     --token <string>
+
+Usage 2 - JSON file:
+  airborne-core-cli GetPackage @file.json
+
+Usage 3 - Mixed Usage:
+  $ airborne-core-cli GetPackage @params.json --package_key <value> --organisation <value> --token <value>
+
+Parameters:
+    --package_key <string> (required) : Which package: "version:N" for a version number or "tag:T" for a tag
+(defaults to the "latest" tag when neither form is given)
+    --organisation <string> (required) : Name of the organisation
+    --application <string> (required) : Name of the application
+    --token <string> (required) : Bearer token for authentication
+
+`)
+  .usage('<action> [options]')
+  .addHelpText('after', `
+Examples:
+
+1. Using individual options:
+   $ airborne-core-cli GetPackage \\
+     --package_key <package_key> \\
+     --organisation <organisation> \\
+     --application <application> \\
+     --token <string>
+
+2. Using JSON file:
+   $ airborne-core-cli GetPackage @params.json
+
+3. Mixed approach (JSON file + CLI overrides):
+   $ airborne-core-cli GetPackage @params.json --package_key <value> --organisation <value> --token <value>
+
+JSON file format (params.json):
+{
+  "package_key": "example_package_key",
+  "organisation": "example_organisation",
+  "application": "example_application",
+  "token": "your_bearer_token_here"
+}`)
+  .action(async (paramsFile, options) => {
+    try {
+      
+      const output = await GetPackageAction(paramsFile, options);
       console.log(printColoredJSON(output));
       process.exit(0);
     } catch (err) {
@@ -1030,6 +1471,99 @@ JSON file format (params.json):
     try {
       
       const output = await ListFilesAction(paramsFile, options);
+      console.log(printColoredJSON(output));
+      process.exit(0);
+    } catch (err) {
+      console.error("Error message:", err.message);
+      console.error("Error executing:", printColoredJSON(err));
+      process.exit(1);
+    }
+  });
+
+
+program
+  .command("ListFileSetSchemas")
+  .argument('[params_file]', 'JSON file containing all parameters (use @params.json format)')
+ .option("--page <page>", "page parameter", (value) => {
+  const parsed = parseInt(value, 10);
+  if (isNaN(parsed)) {
+    throw new Error("--page must be a valid integer");
+  }
+  return parsed;
+})
+ .option("--count <count>", "count parameter", (value) => {
+  const parsed = parseInt(value, 10);
+  if (isNaN(parsed)) {
+    throw new Error("--count must be a valid integer");
+  }
+  return parsed;
+})
+ .option("--all <all>", "all parameter", (value) => {
+  if (value.toLowerCase() === 'true') return true;
+  if (value.toLowerCase() === 'false') return false;
+  throw new Error("--all must be true or false");
+})
+ .option("--search <search>", "search parameter")
+ .option("--organisation <organisation>", "organisation parameter")
+ .option("--application <application>", "application parameter")
+ .option("--token <token>", "Bearer token for authentication")
+  .description(`
+ List the file set schemas of the application, ordered by name. Supports pagination and an optional name search. Pass the organisation and application in the x-organisation and x-application headers. Requires a bearer token.:
+
+Usage 1 - Individual options:
+  $ airborne-core-cli ListFileSetSchemas \\
+     --organisation <organisation> \\
+     --application <application> \\
+     --token <string> \\
+     [--page <page>]
+
+Usage 2 - JSON file:
+  airborne-core-cli ListFileSetSchemas @file.json
+
+Usage 3 - Mixed Usage:
+  $ airborne-core-cli ListFileSetSchemas @params.json --page <value> --count <value> --token <value>
+
+Parameters:
+    --page <integer> (optional) : Page number for pagination
+    --count <integer> (optional) : Number of schemas per page
+    --all <boolean> (optional) : If true, fetch all schemas without pagination
+    --search <string> (optional) : Search query to filter schemas by name
+    --organisation <string> (required) : Name of the organisation
+    --application <string> (required) : Name of the application
+    --token <string> (required) : Bearer token for authentication
+
+`)
+  .usage('<action> [options]')
+  .addHelpText('after', `
+Examples:
+
+1. Using individual options:
+   $ airborne-core-cli ListFileSetSchemas \\
+     --organisation <organisation> \\
+     --application <application> \\
+     --token <string> \\
+     [--page <page>]
+
+2. Using JSON file:
+   $ airborne-core-cli ListFileSetSchemas @params.json
+
+3. Mixed approach (JSON file + CLI overrides):
+   $ airborne-core-cli ListFileSetSchemas @params.json --page <value> --count <value> --token <value>
+
+JSON file format (params.json):
+{
+  "page": 123,
+  "count": 123,
+  "all": "example_all",
+  "search": "example_search",
+  "organisation": "example_organisation",
+  "application": "example_application",
+  "token": "your_bearer_token_here"
+}`)
+  .action(async (paramsFile, options) => {
+    try {
+      
+      const output = await ListFileSetSchemasAction(paramsFile, options);
       console.log(printColoredJSON(output));
       process.exit(0);
     } catch (err) {

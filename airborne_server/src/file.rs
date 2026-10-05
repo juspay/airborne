@@ -1,3 +1,4 @@
+pub mod file_sets;
 pub mod groups;
 pub mod types;
 pub mod utils;
@@ -50,6 +51,7 @@ pub fn add_routes() -> Scope {
         .service(get_file)
         .service(update_file)
         .service(groups::add_routes())
+        .service(file_sets::add_routes())
 }
 
 fn db_file_to_response(file: &DbFile) -> FileResponse {

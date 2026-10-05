@@ -7,6 +7,10 @@ import Screenshot from '@site/src/components/Screenshot';
 
 A **file** is a single artifact your app downloads over the air — a JavaScript bundle, an image, a JSON blob, and so on. Each file is identified by a **file path** and hosted at a **URL**. Airborne keeps the full **version history** for every file path, so you can see exactly what was served and when. Files are later combined into [packages](/docs/dashboard/packages) and shipped in [releases](/docs/dashboard/releases).
 
+A **file set schema** is a named, versioned collection of files — the name is its identity, unique within the application. Each version of a schema is a **file set**: an immutable snapshot with its own list of file versions plus its own **metadata** (arbitrary JSON — release notes, ticket ids, whatever describes that cut). Changing the contents means creating a new file set in the schema; older file sets stay browsable.
+
+Schemas sit alongside files rather than owning them: a file does not belong to a schema, and the same file may appear in any number of file sets, or none. They exist so that you can select a whole collection of files at once when building a package or a release — for example a schema per micro-app (`hyperpay`, `ec`) and one for its configuration (`hyperpay-config`, `ec-config`).
+
 <Screenshot name="files-list" caption="The Files page lists every file path with its latest version, tags, and size." />
 
 ## The Files page
@@ -52,6 +56,36 @@ Choose **Create File** to register it. If the file path already exists, the new 
 
 :::note
 Checksum and size are only required for authenticated or private files, where the SDK verifies integrity on download. For public assets you can leave them blank.
+:::
+
+## File set schemas
+
+Below the files table, the **File Set Schemas** section lists the schemas in the application, 15 per page, with each schema's latest version number, total versions, and when it last got a new file set. Search finds schemas by name across all pages. Expand a row to browse its file sets, newest first and 10 per page — each file set shows its files (path and version), metadata, and creation time.
+
+### Creating a schema and adding file sets
+
+Choose **Create File Set Schema**, give the schema a name (unique within the application), pick its files with the file chooser, and optionally attach metadata — this becomes its first file set, **v1**.
+
+The layers icon creates a **new file set** in the schema (pre-filled with the latest file set's files, with its own metadata). Schemas are append-only: they cannot be renamed or deleted from the dashboard, and file sets themselves are immutable.
+
+A few rules:
+
+- A file set is a collection of **files**, not of file versions: each file path can appear only once per file set, pinned to exactly one version. Two versions of the same file are rejected.
+- A file set stores each member as a file key pinned to a version (`path@version:N`), never its own copy of the file. A file picked by tag is pinned to the version the tag pointed at when the file set was created, so moving that tag later doesn't change it.
+- The name is the schema's identity and appears in URLs, so it may only contain letters, digits, `-`, `_` and `.`, and must start with a letter or digit.
+- Each member is a specific version, e.g. `dist/app-bundle.js@version:3`, so a file set is a stable snapshot rather than a moving target.
+- A file that cannot be resolved is rejected when saving the file set.
+- Every file set must contain at least one file — since file sets are immutable, an empty one could never be fixed.
+
+### Using a file set
+
+Anywhere you select a list of files — **Select Package Files** when creating a package, and **Resources** when creating a release — a **File Sets** panel appears above the file list, with its own search box for finding schemas by name. Checking a row picks that schema's **latest file set**. What that does depends on where you are:
+
+- **Packages reference the file set.** The package remembers it: its files are shown under that file set's section on the package. Its files can't be removed one by one — uncheck it instead. See [Packages](/docs/dashboard/packages) for the rules (one version per file, the index file stays separate, identical files included once).
+- **Release resources copy the files.** Checking a row adds the files of its latest file set to your resource selection in one click; you can still add or remove individual files afterward. The release does not remember the file set. The exact same file version can't be selected twice, so a file set that overlaps files you already selected is rejected with an explanation.
+
+:::note[File sets are immutable]
+A package stays pinned to the file set it was built from, and copied resources don't follow the schema either. Adding a new file set to a schema later does not change packages or releases you already created.
 :::
 
 ## Where files go next

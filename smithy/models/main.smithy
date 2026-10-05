@@ -21,9 +21,15 @@ service Airborne {
         ListFiles
         UploadFile
         ListFileGroups
+        CreateFileSetSchema
+        ListFileSetSchemas
+        GetFileSetSchema
+        CreateFileSet
+        GetFileSet
         UpdateFile
         // package
         CreatePackage
+        GetPackage
         ListPackages
         // release
         CreateRelease
