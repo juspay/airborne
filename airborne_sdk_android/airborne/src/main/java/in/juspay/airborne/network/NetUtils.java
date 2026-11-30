@@ -183,6 +183,13 @@ public class NetUtils {
             }
 
             @Override
+            public long contentLength() {
+                // Send Content-Length instead of chunked transfer encoding; some
+                // upstream proxies/WAFs drop the body of chunked requests.
+                return rawBody.length;
+            }
+
+            @Override
             public void writeTo(@NonNull BufferedSink bufferedSink) throws IOException {
                 bufferedSink.write(rawBody);
             }
