@@ -2,6 +2,15 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## v0.51.1 - 2026-12-02
+### Package updates
+- airborne_server bumped to airborne_server-v0.25.1
+### Global changes
+#### Bug Fixes
+- **(local)** provision Keycloak email claims for local identity - (b50b794) - Shiva Nandan
+
+- - -
+
 ## v0.51.0 - 2026-11-18
 ### Package updates
 - airborne_sdk_ios bumped to airborne_sdk_ios-v0.10.0

@@ -2,6 +2,12 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## airborne_server-v0.25.1 - 2026-12-02
+#### Bug Fixes
+- **(local)** provision Keycloak email claims for local identity - (b50b794) - Shiva Nandan
+
+- - -
+
 ## airborne_server-v0.25.0 - 2026-11-09
 #### Bug Fixes
 - **(local)** configure LocalStack bucket CORS and loopback path-style S3 - (cb04eed) - Shiva Nandan
