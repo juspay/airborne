@@ -2,6 +2,24 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## airborne_sdk_android-v0.4.1 - 2026-12-02
+#### Bug Fixes
+- **(android)** send Content-Length for request bodies - (bce54dd) - Yaswanth
+
+- - -
+
+## v0.51.1 - 2026-12-02
+#### Miscellaneous Chores
+- **(version)** v0.51.1 [skip ci] - (9739bc5) - Airborne Bot
+
+- - -
+
+## v0.51.0 - 2026-12-02
+#### Miscellaneous Chores
+- **(version)** v0.51.0 [skip ci] - (a867f54) - Airborne Bot
+
+- - -
+
 ## airborne_sdk_android-v0.4.0 - 2026-11-13
 #### Bug Fixes
 - **(android)** reject empty OTA index paths on first launch - (d76e895) - Shiva Nandan
