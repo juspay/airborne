@@ -33,6 +33,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          persist-credentials: false
           fetch-depth: 0
           token: ${{ steps.app-token.outputs.token }}
 
@@ -90,9 +91,14 @@ jobs:
       - name: Push code to main
         shell: bash
         if: steps.git_tag.outputs.is_new_version == 'true'
+        # Checkout no longer persists credentials, so authenticate the push
+        # explicitly. The app token is runner-masked and never written to .git/config.
+        env:
+          PUSH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
-          git push origin main
-          git push origin --tags
+          push_url="https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push "${push_url}" main
+          git push "${push_url}" --tags
 
   server-docker-build:
     needs: tag-release
@@ -115,6 +121,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          persist-credentials: false
           ref: main
           fetch-depth: 0
 
@@ -147,6 +154,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          persist-credentials: false
           ref: main
           fetch-depth: 0
 
@@ -191,6 +199,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          persist-credentials: false
           ref: main
           fetch-depth: 0
 
@@ -223,6 +232,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          persist-credentials: false
           ref: main
           fetch-depth: 0
 
@@ -267,6 +277,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          persist-credentials: false
           ref: main
           fetch-depth: 0
 
@@ -299,6 +310,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          persist-credentials: false
           ref: main
           fetch-depth: 0
 
@@ -334,6 +346,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          persist-credentials: false
           ref: main
           fetch-depth: 0
 
@@ -422,6 +435,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          persist-credentials: false
           ref: main
           fetch-depth: 0
 
@@ -475,6 +489,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          persist-credentials: false
           ref: main
           fetch-depth: 0
 
