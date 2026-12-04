@@ -100,13 +100,17 @@ jobs:
 
       - name: Check conventional commit
         shell: bash
+        env:
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSHER_NAME: ${{ github.event.pusher.name }}
         run: |
-          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
-            git config --global user.name "${{ github.event.pull_request.user.login }}"
-            commit=$(git log --format=%B -n 1 ${{ github.event.pull_request.head.sha }})
+          if [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
+            git config --global user.name "${PR_AUTHOR}"
+            commit=$(git log --format=%B -n 1 "${PR_HEAD_SHA}")
           else
-            git config --global user.name "${{ github.event.pusher.name }}"
-            commit=$(git log --format=%B -n 1 ${{ github.sha }})
+            git config --global user.name "${PUSHER_NAME}"
+            commit=$(git log --format=%B -n 1 "${GITHUB_SHA}")
           fi
           git config --global user.email "temp_email@juspay.in"
           cog verify "$commit"
