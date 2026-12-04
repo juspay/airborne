@@ -15,4 +15,7 @@ jobs:
         system: [x86_64-linux, aarch64-darwin]
     steps:
       - uses: actions/checkout@v4
-      - run: om ci run --extra-access-tokens ${{ secrets.GITHUB_TOKEN }} --systems "${{ matrix.system }}"
+      - run: om ci run --extra-access-tokens "${GH_TOKEN}" --systems "${SYSTEM}"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SYSTEM: ${{ matrix.system }}

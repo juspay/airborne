@@ -72,8 +72,10 @@ jobs:
       - name: Set latest tag
         id: git_tag
         shell: bash
+        env:
+          CURRENT_VERSION: ${{ steps.current_version.outputs.current_version }}
         run: |
-          current_version=${{ steps.current_version.outputs.current_version }}
+          current_version="${CURRENT_VERSION}"
           version=`cog -v get-version`
           echo "version=$version" >> $GITHUB_OUTPUT
 
@@ -156,14 +158,17 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Create manifest for multi-arch image
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}-server
+          VERSION: ${{ needs.tag-release.outputs.version }}
         run: |
-          docker buildx imagetools create --tag ghcr.io/${{ github.repository }}-server:${{ needs.tag-release.outputs.version }} \
-              ghcr.io/${{ github.repository }}-server:${{ needs.tag-release.outputs.version }}-linux-amd64 \
-              ghcr.io/${{ github.repository }}-server:${{ needs.tag-release.outputs.version }}-linux-arm64
+          docker buildx imagetools create --tag "${IMAGE}:${VERSION}" \
+              "${IMAGE}:${VERSION}-linux-amd64" \
+              "${IMAGE}:${VERSION}-linux-arm64"
 
-          docker buildx imagetools create --tag ghcr.io/${{ github.repository }}-server:latest \
-              ghcr.io/${{ github.repository }}-server:${{ needs.tag-release.outputs.version }}-linux-amd64 \
-              ghcr.io/${{ github.repository }}-server:${{ needs.tag-release.outputs.version }}-linux-arm64
+          docker buildx imagetools create --tag "${IMAGE}:latest" \
+              "${IMAGE}:${VERSION}-linux-amd64" \
+              "${IMAGE}:${VERSION}-linux-arm64"
 
   analytics-docker-build:
     needs: [tag-release]
@@ -229,14 +234,17 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Create manifest for multi-arch image
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}-analytics-server
+          VERSION: ${{ needs.tag-release.outputs.version }}
         run: |
-          docker buildx imagetools create --tag ghcr.io/${{ github.repository }}-analytics-server:${{ needs.tag-release.outputs.version }} \
-              ghcr.io/${{ github.repository }}-analytics-server:${{ needs.tag-release.outputs.version }}-linux-amd64 \
-              ghcr.io/${{ github.repository }}-analytics-server:${{ needs.tag-release.outputs.version }}-linux-arm64
+          docker buildx imagetools create --tag "${IMAGE}:${VERSION}" \
+              "${IMAGE}:${VERSION}-linux-amd64" \
+              "${IMAGE}:${VERSION}-linux-arm64"
 
-          docker buildx imagetools create --tag ghcr.io/${{ github.repository }}-analytics-server:latest \
-              ghcr.io/${{ github.repository }}-analytics-server:${{ needs.tag-release.outputs.version }}-linux-amd64 \
-              ghcr.io/${{ github.repository }}-analytics-server:${{ needs.tag-release.outputs.version }}-linux-arm64
+          docker buildx imagetools create --tag "${IMAGE}:latest" \
+              "${IMAGE}:${VERSION}-linux-amd64" \
+              "${IMAGE}:${VERSION}-linux-arm64"
 
   dashboard-docker-build:
     needs: [tag-release]
@@ -302,14 +310,17 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Create manifest for multi-arch image
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}-dashboard
+          VERSION: ${{ needs.tag-release.outputs.version }}
         run: |
-          docker buildx imagetools create --tag ghcr.io/${{ github.repository }}-dashboard:${{ needs.tag-release.outputs.version }} \
-              ghcr.io/${{ github.repository }}-dashboard:${{ needs.tag-release.outputs.version }}-linux-amd64 \
-              ghcr.io/${{ github.repository }}-dashboard:${{ needs.tag-release.outputs.version }}-linux-arm64
+          docker buildx imagetools create --tag "${IMAGE}:${VERSION}" \
+              "${IMAGE}:${VERSION}-linux-amd64" \
+              "${IMAGE}:${VERSION}-linux-arm64"
 
-          docker buildx imagetools create --tag ghcr.io/${{ github.repository }}-dashboard:latest \
-              ghcr.io/${{ github.repository }}-dashboard:${{ needs.tag-release.outputs.version }}-linux-amd64 \
-              ghcr.io/${{ github.repository }}-dashboard:${{ needs.tag-release.outputs.version }}-linux-arm64
+          docker buildx imagetools create --tag "${IMAGE}:latest" \
+              "${IMAGE}:${VERSION}-linux-amd64" \
+              "${IMAGE}:${VERSION}-linux-arm64"
 
   publish-to-maven-central:
     needs: [tag-release]
