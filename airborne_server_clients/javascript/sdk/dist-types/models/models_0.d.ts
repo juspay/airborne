@@ -275,6 +275,138 @@ export interface CreateFileResponse {
     created_at: string | undefined;
 }
 /**
+ * Conflict error: the request lost a race with a concurrent change; retry it
+ * @public
+ */
+export declare class ConflictError extends __BaseException {
+    readonly name: "ConflictError";
+    readonly $fault: "client";
+    /**
+     * @internal
+     */
+    constructor(opts: __ExceptionOptionType<ConflictError, __BaseException>);
+}
+/**
+ * Create file set request
+ * @public
+ */
+export interface CreateFileSetRequest {
+    /**
+     * Name of the schema to add the file set to
+     * @public
+     */
+    name: string | undefined;
+    /**
+     * File keys in the new file set; at least one is required
+     * @public
+     */
+    files: (string)[] | undefined;
+    /**
+     * Metadata for the new file set (arbitrary JSON object; defaults to \{\})
+     * @public
+     */
+    metadata?: __DocumentType | undefined;
+    /**
+     * Name of the organisation
+     * @public
+     */
+    organisation: string | undefined;
+    /**
+     * Name of the application
+     * @public
+     */
+    application: string | undefined;
+}
+/**
+ * A file set: one immutable version of a file set schema, with its files and its own metadata
+ * @public
+ */
+export interface FileSet {
+    /**
+     * Version number within the schema, starting at 1
+     * @public
+     */
+    version: number | undefined;
+    /**
+     * Metadata attached to this file set (arbitrary JSON object)
+     * @public
+     */
+    metadata: __DocumentType | undefined;
+    /**
+     * File keys in this file set, e.g. "path/to/file@version:3",
+     * ordered by path then version
+     * @public
+     */
+    files: (string)[] | undefined;
+    /**
+     * When the file set was created (RFC 3339)
+     * @public
+     */
+    created_at: string | undefined;
+}
+/**
+ * Create file set schema request
+ * @public
+ */
+export interface CreateFileSetSchemaRequest {
+    /**
+     * Name of the schema, unique within the application
+     * @public
+     */
+    name: string | undefined;
+    /**
+     * File keys for its first file set (version 1); at least one is required
+     * @public
+     */
+    files: (string)[] | undefined;
+    /**
+     * Metadata attached to the first file set (arbitrary JSON object)
+     * @public
+     */
+    metadata?: __DocumentType | undefined;
+    /**
+     * Name of the organisation
+     * @public
+     */
+    organisation: string | undefined;
+    /**
+     * Name of the application
+     * @public
+     */
+    application: string | undefined;
+}
+/**
+ * A file set schema summary: its name plus its latest file set's version number
+ * @public
+ */
+export interface FileSetSchema {
+    /**
+     * Name of the schema — its identity, unique within the application
+     * @public
+     */
+    name: string | undefined;
+    /**
+     * Total number of file sets (versions) in the schema
+     * @public
+     */
+    total_versions: number | undefined;
+    /**
+     * Version number of the latest file set
+     * @public
+     */
+    latest_version: number | undefined;
+    /**
+     * When the schema was created (RFC 3339)
+     * @public
+     */
+    created_at: string | undefined;
+    /**
+     * When the schema last got a new file set (RFC 3339)
+     * @public
+     */
+    updated_at: string | undefined;
+}
+/**
  * Organisation creation request
  * @public
  */
@@ -327,6 +459,14 @@ export interface CreatePackageRequest {
      */
     files: (string)[] | undefined;
     /**
+     * File sets whose files are included, as a JSON array of objects with
+     * "name" (the file set schema) and "version", e.g.
+     * [\{"name": "hyperpay-config", "version": 3\}]. A package can include only
+     * one version of each schema.
+     * @public
+     */
+    file_sets?: __DocumentType | undefined;
+    /**
      * Name of the organisation
      * @public
      */
@@ -338,10 +478,32 @@ export interface CreatePackageRequest {
     application: string | undefined;
 }
 /**
- * Package information
+ * A file set a package was built from, with the file keys it contributed
  * @public
  */
-export interface Package {
+export interface PackageFileSet {
+    /**
+     * Name of the file set schema
+     * @public
+     */
+    name: string | undefined;
+    /**
+     * Version of the schema (the file set) the package was built from
+     * @public
+     */
+    version: number | undefined;
+    /**
+     * File keys of that file set ("path@version:N")
+     * @public
+     */
+    files: (string)[] | undefined;
+}
+/**
+ * A package as returned by the package endpoints: its files plus the file
+ * sets it was built from
+ * @public
+ */
+export interface PackageDetail {
     /**
      * Optional tag identifying the package.
      * @public
@@ -358,10 +520,15 @@ export interface Package {
      */
     index: string | undefined;
     /**
-     * File ids included in the package.
+     * File ids included in the package, including the files of its file sets.
      * @public
      */
     files: (string)[] | undefined;
+    /**
+     * File sets the package was built from; empty for a package built without file sets
+     * @public
+     */
+    file_sets: (PackageFileSet)[] | undefined;
 }
 /**
  * Create release request config
@@ -626,6 +793,126 @@ export interface DeleteDimensionRequest {
      * @public
      */
     dimension: string | undefined;
+    /**
+     * Name of the organisation
+     * @public
+     */
+    organisation: string | undefined;
+    /**
+     * Name of the application
+     * @public
+     */
+    application: string | undefined;
+}
+/**
+ * Get file set request
+ * @public
+ */
+export interface GetFileSetRequest {
+    /**
+     * Name of the schema
+     * @public
+     */
+    name: string | undefined;
+    /**
+     * Version number of the file set within the schema
+     * @public
+     */
+    set_version: number | undefined;
+    /**
+     * Name of the organisation
+     * @public
+     */
+    organisation: string | undefined;
+    /**
+     * Name of the application
+     * @public
+     */
+    application: string | undefined;
+}
+/**
+ * A file set schema with one page of its file sets
+ * @public
+ */
+export interface FileSetSchemaDetail {
+    /**
+     * Name of the schema — its identity, unique within the application
+     * @public
+     */
+    name: string | undefined;
+    /**
+     * One page of the schema's file sets, newest first
+     * @public
+     */
+    versions: (FileSet)[] | undefined;
+    /**
+     * Total number of file sets in the schema
+     * @public
+     */
+    total_items: number | undefined;
+    /**
+     * Total number of pages
+     * @public
+     */
+    total_pages: number | undefined;
+    /**
+     * When the schema was created (RFC 3339)
+     * @public
+     */
+    created_at: string | undefined;
+    /**
+     * When the schema last got a new file set (RFC 3339)
+     * @public
+     */
+    updated_at: string | undefined;
+}
+/**
+ * Get file set schema request
+ * @public
+ */
+export interface GetFileSetSchemaRequest {
+    /**
+     * Name of the schema
+     * @public
+     */
+    name: string | undefined;
+    /**
+     * Page number for pagination
+     * @public
+     */
+    page?: number | undefined;
+    /**
+     * Number of file sets per page
+     * @public
+     */
+    count?: number | undefined;
+    /**
+     * If true, fetch all file sets without pagination
+     * @public
+     */
+    all?: boolean | undefined;
+    /**
+     * Name of the organisation
+     * @public
+     */
+    organisation: string | undefined;
+    /**
+     * Name of the application
+     * @public
+     */
+    application: string | undefined;
+}
+/**
+ * Get package request
+ * @public
+ */
+export interface GetPackageRequest {
+    /**
+     * Which package: "version:N" for a version number or "tag:T" for a tag
+     * (defaults to the "latest" tag when neither form is given)
+     * @public
+     */
+    package_key: string | undefined;
     /**
      * Name of the organisation
      * @public
@@ -1042,6 +1329,63 @@ export interface ListFilesResponse {
     per_page: number | undefined;
 }
 /**
+ * List file set schemas request
+ * @public
+ */
+export interface ListFileSetSchemasRequest {
+    /**
+     * Page number for pagination
+     * @public
+     */
+    page?: number | undefined;
+    /**
+     * Number of schemas per page
+     * @public
+     */
+    count?: number | undefined;
+    /**
+     * If true, fetch all schemas without pagination
+     * @public
+     */
+    all?: boolean | undefined;
+    /**
+     * Search query to filter schemas by name
+     * @public
+     */
+    search?: string | undefined;
+    /**
+     * Name of the organisation
+     * @public
+     */
+    organisation: string | undefined;
+    /**
+     * Name of the application
+     * @public
+     */
+    application: string | undefined;
+}
+/**
+ * List file set schemas response
+ * @public
+ */
+export interface ListFileSetSchemasResponse {
+    /**
+     * List of file set schemas
+     * @public
+     */
+    data: (FileSetSchema)[] | undefined;
+    /**
+     * Total number of schemas
+     * @public
+     */
+    total_items: number | undefined;
+    /**
+     * Total number of pages
+     * @public
+     */
+    total_pages: number | undefined;
+}
+/**
  * List organisations response
  * @public
  */
@@ -1097,7 +1441,7 @@ export interface ListPackagesResponse {
      * List of packages
      * @public
      */
-    data: (Package)[] | undefined;
+    data: (PackageDetail)[] | undefined;
     /**
      * Total number of pages
      * @public
@@ -1254,6 +1598,32 @@ export interface GetServeReleaseInput {
      * @public
      */
     application: string | undefined;
+}
+/**
+ * Package information
+ * @public
+ */
+export interface Package {
+    /**
+     * Optional tag identifying the package.
+     * @public
+     */
+    tag?: string | undefined;
+    /**
+     * Version number assigned to the package.
+     * @public
+     */
+    version: number | undefined;
+    /**
+     * File id of the package's index (entry) file.
+     * @public
+     */
+    index: string | undefined;
+    /**
+     * File ids included in the package.
+     * @public
+     */
+    files: (string)[] | undefined;
 }
 /**
  * Release configuration

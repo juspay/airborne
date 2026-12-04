@@ -34,6 +34,14 @@ structure InternalServerError {
     message: String
 }
 
+/// Conflict error: the request lost a race with a concurrent change; retry it
+@error("client")
+@httpError(409)
+structure ConflictError {
+    @required
+    message: String
+}
+
 // Forbidden error
 @error("client")
 @httpError(403)

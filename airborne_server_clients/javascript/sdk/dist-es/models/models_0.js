@@ -63,6 +63,18 @@ export const DimensionType = {
     COHORT: "cohort",
     STANDARD: "standard",
 };
+export class ConflictError extends __BaseException {
+    name = "ConflictError";
+    $fault = "client";
+    constructor(opts) {
+        super({
+            name: "ConflictError",
+            $fault: "client",
+            ...opts
+        });
+        Object.setPrototypeOf(this, ConflictError.prototype);
+    }
+}
 export const UploadFileRequestFilterSensitiveLog = (obj) => ({
     ...obj,
 });

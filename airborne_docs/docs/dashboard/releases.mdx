@@ -78,7 +78,7 @@ Decide how each file in the package loads. Every file defaults to **Important** 
 
 <Screenshot name="release-wizard-6-resources" caption="Step 6 attaches any extra resource files to the release." />
 
-Optionally attach extra **resource** files to the release — additional files beyond those in the package. Select as many as you like; files already in the package are excluded from the chooser.
+Optionally attach extra **resource** files to the release — additional files beyond those in the package. Select as many as you like; files already in the package are excluded from the chooser. A release can contain only **one version of each file path** — a device keeps one file per path — so a resource can't be a second version of a package file or of another resource. Ticking a file set that would bring such a clash is refused, and the server rejects it too. Listing the exact same resource twice keeps it once.
 
 ### Confirming
 

@@ -1,7 +1,7 @@
 import fs from "fs";
 import { promises as fsPromises } from "fs";
 import path from "path";
-import { CreateApplicationCommand, CreateDimensionCommand, CreateFileCommand, CreateOrganisationCommand, CreatePackageCommand, CreateReleaseCommand, DeleteDimensionCommand, GetReleaseCommand, GetUserCommand, ListDimensionsCommand, ListFileGroupsCommand, ListFilesCommand, ListOrganisationsCommand, ListPackagesCommand, ListReleasesCommand, PostLoginCommand, RequestOrganisationCommand, ServeReleaseCommand, ServeReleaseV2Command, UpdateDimensionCommand, UpdateFileCommand, UploadFileCommand, AirborneClient } from "airborne-server-sdk"
+import { CreateApplicationCommand, CreateDimensionCommand, CreateFileCommand, CreateFileSetCommand, CreateFileSetSchemaCommand, CreateOrganisationCommand, CreatePackageCommand, CreateReleaseCommand, DeleteDimensionCommand, GetFileSetCommand, GetFileSetSchemaCommand, GetPackageCommand, GetReleaseCommand, GetUserCommand, ListDimensionsCommand, ListFileGroupsCommand, ListFilesCommand, ListFileSetSchemasCommand, ListOrganisationsCommand, ListPackagesCommand, ListReleasesCommand, PostLoginCommand, RequestOrganisationCommand, ServeReleaseCommand, ServeReleaseV2Command, UpdateDimensionCommand, UpdateFileCommand, UploadFileCommand, AirborneClient } from "airborne-server-sdk"
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 
@@ -206,6 +206,64 @@ export async function CreateFileAction(paramsFile, options){
   return await client.send(command);
 }
 
+export async function CreateFileSetAction(paramsFile, options){
+  let finalOptions = {};
+  const requiredParams = ["name","files","organisation","application","token"];
+
+  if (paramsFile && paramsFile.startsWith('@')) {
+    const jsonFilePath = paramsFile.slice(1); 
+    finalOptions = mergeOptionsWithJsonFile(options, jsonFilePath, requiredParams);
+  } else if (paramsFile) {
+    throw new Error("Params file must start with @ (e.g., @params.json)");
+  } else {
+    finalOptions = options;
+  }
+
+  // Validate that all required options are present
+  validateRequiredOptions(finalOptions, requiredParams);
+
+  
+
+  // Handle document fields specially if they're objects from JSON
+  if (finalOptions.metadata && typeof finalOptions.metadata === 'object') {
+    // Convert object to string if command expects JSON string
+    finalOptions.metadata = JSON.stringify(finalOptions.metadata);
+  }
+
+  const client = await getClient(finalOptions.token, true);
+  const command = new CreateFileSetCommand(finalOptions);
+  return await client.send(command);
+}
+
+export async function CreateFileSetSchemaAction(paramsFile, options){
+  let finalOptions = {};
+  const requiredParams = ["name","files","organisation","application","token"];
+
+  if (paramsFile && paramsFile.startsWith('@')) {
+    const jsonFilePath = paramsFile.slice(1); 
+    finalOptions = mergeOptionsWithJsonFile(options, jsonFilePath, requiredParams);
+  } else if (paramsFile) {
+    throw new Error("Params file must start with @ (e.g., @params.json)");
+  } else {
+    finalOptions = options;
+  }
+
+  // Validate that all required options are present
+  validateRequiredOptions(finalOptions, requiredParams);
+
+  
+
+  // Handle document fields specially if they're objects from JSON
+  if (finalOptions.metadata && typeof finalOptions.metadata === 'object') {
+    // Convert object to string if command expects JSON string
+    finalOptions.metadata = JSON.stringify(finalOptions.metadata);
+  }
+
+  const client = await getClient(finalOptions.token, true);
+  const command = new CreateFileSetSchemaCommand(finalOptions);
+  return await client.send(command);
+}
+
 export async function CreateOrganisationAction(paramsFile, options){
   let finalOptions = {};
   const requiredParams = ["name","token"];
@@ -248,7 +306,12 @@ export async function CreatePackageAction(paramsFile, options){
 
   
 
-  
+  // Handle document fields specially if they're objects from JSON
+  if (finalOptions.file_sets && typeof finalOptions.file_sets === 'object') {
+    // Convert object to string if command expects JSON string
+    finalOptions.file_sets = JSON.stringify(finalOptions.file_sets);
+  }
+
   const client = await getClient(finalOptions.token, true);
   const command = new CreatePackageCommand(finalOptions);
   return await client.send(command);
@@ -299,6 +362,78 @@ export async function DeleteDimensionAction(paramsFile, options){
   
   const client = await getClient(finalOptions.token, true);
   const command = new DeleteDimensionCommand(finalOptions);
+  return await client.send(command);
+}
+
+export async function GetFileSetAction(paramsFile, options){
+  let finalOptions = {};
+  const requiredParams = ["name","set_version","organisation","application","token"];
+
+  if (paramsFile && paramsFile.startsWith('@')) {
+    const jsonFilePath = paramsFile.slice(1); 
+    finalOptions = mergeOptionsWithJsonFile(options, jsonFilePath, requiredParams);
+  } else if (paramsFile) {
+    throw new Error("Params file must start with @ (e.g., @params.json)");
+  } else {
+    finalOptions = options;
+  }
+
+  // Validate that all required options are present
+  validateRequiredOptions(finalOptions, requiredParams);
+
+  
+
+  
+  const client = await getClient(finalOptions.token, true);
+  const command = new GetFileSetCommand(finalOptions);
+  return await client.send(command);
+}
+
+export async function GetFileSetSchemaAction(paramsFile, options){
+  let finalOptions = {};
+  const requiredParams = ["name","organisation","application","token"];
+
+  if (paramsFile && paramsFile.startsWith('@')) {
+    const jsonFilePath = paramsFile.slice(1); 
+    finalOptions = mergeOptionsWithJsonFile(options, jsonFilePath, requiredParams);
+  } else if (paramsFile) {
+    throw new Error("Params file must start with @ (e.g., @params.json)");
+  } else {
+    finalOptions = options;
+  }
+
+  // Validate that all required options are present
+  validateRequiredOptions(finalOptions, requiredParams);
+
+  
+
+  
+  const client = await getClient(finalOptions.token, true);
+  const command = new GetFileSetSchemaCommand(finalOptions);
+  return await client.send(command);
+}
+
+export async function GetPackageAction(paramsFile, options){
+  let finalOptions = {};
+  const requiredParams = ["package_key","organisation","application","token"];
+
+  if (paramsFile && paramsFile.startsWith('@')) {
+    const jsonFilePath = paramsFile.slice(1); 
+    finalOptions = mergeOptionsWithJsonFile(options, jsonFilePath, requiredParams);
+  } else if (paramsFile) {
+    throw new Error("Params file must start with @ (e.g., @params.json)");
+  } else {
+    finalOptions = options;
+  }
+
+  // Validate that all required options are present
+  validateRequiredOptions(finalOptions, requiredParams);
+
+  
+
+  
+  const client = await getClient(finalOptions.token, true);
+  const command = new GetPackageCommand(finalOptions);
   return await client.send(command);
 }
 
@@ -419,6 +554,30 @@ export async function ListFilesAction(paramsFile, options){
   
   const client = await getClient(finalOptions.token, true);
   const command = new ListFilesCommand(finalOptions);
+  return await client.send(command);
+}
+
+export async function ListFileSetSchemasAction(paramsFile, options){
+  let finalOptions = {};
+  const requiredParams = ["organisation","application","token"];
+
+  if (paramsFile && paramsFile.startsWith('@')) {
+    const jsonFilePath = paramsFile.slice(1); 
+    finalOptions = mergeOptionsWithJsonFile(options, jsonFilePath, requiredParams);
+  } else if (paramsFile) {
+    throw new Error("Params file must start with @ (e.g., @params.json)");
+  } else {
+    finalOptions = options;
+  }
+
+  // Validate that all required options are present
+  validateRequiredOptions(finalOptions, requiredParams);
+
+  
+
+  
+  const client = await getClient(finalOptions.token, true);
+  const command = new ListFileSetSchemasCommand(finalOptions);
   return await client.send(command);
 }
 

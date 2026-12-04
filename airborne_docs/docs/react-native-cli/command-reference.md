@@ -34,7 +34,8 @@ The available operations are:
 - **Application** — `CreateApplication`, `GetUser`
 - **Dimension** — `CreateDimension`, `UpdateDimension`, `DeleteDimension`, `ListDimensions`
 - **File** — `CreateFile`, `UploadFile`, `ListFiles`, `ListFileGroups`
-- **Package** — `CreatePackage`, `ListPackages`
+- **File set** — `CreateFileSetSchema`, `ListFileSetSchemas`, `GetFileSetSchema`, `CreateFileSet`, `GetFileSet`
+- **Package** — `CreatePackage`, `GetPackage`, `ListPackages`
 - **Release** — `CreateRelease`, `GetRelease`, `ListReleases`, `ServeRelease`, `ServeReleaseV2`
 
 For the full parameter tables and examples for each of these, see the [Core CLI command reference](/docs/core-cli/command-reference). (When using them through `airborne-devkit`, omit the `--token` parameter shown there.)

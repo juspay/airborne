@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UploadFileRequestFilterSensitiveLog = exports.DimensionType = exports.Unauthorized = exports.NotFoundError = exports.InternalServerError = exports.ForbiddenError = exports.BadRequestError = void 0;
+exports.UploadFileRequestFilterSensitiveLog = exports.ConflictError = exports.DimensionType = exports.Unauthorized = exports.NotFoundError = exports.InternalServerError = exports.ForbiddenError = exports.BadRequestError = void 0;
 const AirborneServiceException_1 = require("./AirborneServiceException");
 class BadRequestError extends AirborneServiceException_1.AirborneServiceException {
     name = "BadRequestError";
@@ -71,6 +71,19 @@ exports.DimensionType = {
     COHORT: "cohort",
     STANDARD: "standard",
 };
+class ConflictError extends AirborneServiceException_1.AirborneServiceException {
+    name = "ConflictError";
+    $fault = "client";
+    constructor(opts) {
+        super({
+            name: "ConflictError",
+            $fault: "client",
+            ...opts
+        });
+        Object.setPrototypeOf(this, ConflictError.prototype);
+    }
+}
+exports.ConflictError = ConflictError;
 const UploadFileRequestFilterSensitiveLog = (obj) => ({
     ...obj,
 });

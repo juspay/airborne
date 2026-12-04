@@ -2,14 +2,20 @@ import { AirborneClient } from "./AirborneClient";
 import { CreateApplicationCommandInput, CreateApplicationCommandOutput } from "./commands/CreateApplicationCommand";
 import { CreateDimensionCommandInput, CreateDimensionCommandOutput } from "./commands/CreateDimensionCommand";
 import { CreateFileCommandInput, CreateFileCommandOutput } from "./commands/CreateFileCommand";
+import { CreateFileSetCommandInput, CreateFileSetCommandOutput } from "./commands/CreateFileSetCommand";
+import { CreateFileSetSchemaCommandInput, CreateFileSetSchemaCommandOutput } from "./commands/CreateFileSetSchemaCommand";
 import { CreateOrganisationCommandInput, CreateOrganisationCommandOutput } from "./commands/CreateOrganisationCommand";
 import { CreatePackageCommandInput, CreatePackageCommandOutput } from "./commands/CreatePackageCommand";
 import { CreateReleaseCommandInput, CreateReleaseCommandOutput } from "./commands/CreateReleaseCommand";
 import { DeleteDimensionCommandInput, DeleteDimensionCommandOutput } from "./commands/DeleteDimensionCommand";
+import { GetFileSetCommandInput, GetFileSetCommandOutput } from "./commands/GetFileSetCommand";
+import { GetFileSetSchemaCommandInput, GetFileSetSchemaCommandOutput } from "./commands/GetFileSetSchemaCommand";
+import { GetPackageCommandInput, GetPackageCommandOutput } from "./commands/GetPackageCommand";
 import { GetReleaseCommandInput, GetReleaseCommandOutput } from "./commands/GetReleaseCommand";
 import { GetUserCommandInput, GetUserCommandOutput } from "./commands/GetUserCommand";
 import { ListDimensionsCommandInput, ListDimensionsCommandOutput } from "./commands/ListDimensionsCommand";
 import { ListFileGroupsCommandInput, ListFileGroupsCommandOutput } from "./commands/ListFileGroupsCommand";
+import { ListFileSetSchemasCommandInput, ListFileSetSchemasCommandOutput } from "./commands/ListFileSetSchemasCommand";
 import { ListFilesCommandInput, ListFilesCommandOutput } from "./commands/ListFilesCommand";
 import { ListOrganisationsCommandInput, ListOrganisationsCommandOutput } from "./commands/ListOrganisationsCommand";
 import { ListPackagesCommandInput, ListPackagesCommandOutput } from "./commands/ListPackagesCommand";
@@ -42,6 +48,18 @@ export interface Airborne {
     createFile(args: CreateFileCommandInput, cb: (err: any, data?: CreateFileCommandOutput) => void): void;
     createFile(args: CreateFileCommandInput, options: __HttpHandlerOptions, cb: (err: any, data?: CreateFileCommandOutput) => void): void;
     /**
+     * @see {@link CreateFileSetCommand}
+     */
+    createFileSet(args: CreateFileSetCommandInput, options?: __HttpHandlerOptions): Promise<CreateFileSetCommandOutput>;
+    createFileSet(args: CreateFileSetCommandInput, cb: (err: any, data?: CreateFileSetCommandOutput) => void): void;
+    createFileSet(args: CreateFileSetCommandInput, options: __HttpHandlerOptions, cb: (err: any, data?: CreateFileSetCommandOutput) => void): void;
+    /**
+     * @see {@link CreateFileSetSchemaCommand}
+     */
+    createFileSetSchema(args: CreateFileSetSchemaCommandInput, options?: __HttpHandlerOptions): Promise<CreateFileSetSchemaCommandOutput>;
+    createFileSetSchema(args: CreateFileSetSchemaCommandInput, cb: (err: any, data?: CreateFileSetSchemaCommandOutput) => void): void;
+    createFileSetSchema(args: CreateFileSetSchemaCommandInput, options: __HttpHandlerOptions, cb: (err: any, data?: CreateFileSetSchemaCommandOutput) => void): void;
+    /**
      * @see {@link CreateOrganisationCommand}
      */
     createOrganisation(args: CreateOrganisationCommandInput, options?: __HttpHandlerOptions): Promise<CreateOrganisationCommandOutput>;
@@ -65,6 +83,24 @@ export interface Airborne {
     deleteDimension(args: DeleteDimensionCommandInput, options?: __HttpHandlerOptions): Promise<DeleteDimensionCommandOutput>;
     deleteDimension(args: DeleteDimensionCommandInput, cb: (err: any, data?: DeleteDimensionCommandOutput) => void): void;
     deleteDimension(args: DeleteDimensionCommandInput, options: __HttpHandlerOptions, cb: (err: any, data?: DeleteDimensionCommandOutput) => void): void;
+    /**
+     * @see {@link GetFileSetCommand}
+     */
+    getFileSet(args: GetFileSetCommandInput, options?: __HttpHandlerOptions): Promise<GetFileSetCommandOutput>;
+    getFileSet(args: GetFileSetCommandInput, cb: (err: any, data?: GetFileSetCommandOutput) => void): void;
+    getFileSet(args: GetFileSetCommandInput, options: __HttpHandlerOptions, cb: (err: any, data?: GetFileSetCommandOutput) => void): void;
+    /**
+     * @see {@link GetFileSetSchemaCommand}
+     */
+    getFileSetSchema(args: GetFileSetSchemaCommandInput, options?: __HttpHandlerOptions): Promise<GetFileSetSchemaCommandOutput>;
+    getFileSetSchema(args: GetFileSetSchemaCommandInput, cb: (err: any, data?: GetFileSetSchemaCommandOutput) => void): void;
+    getFileSetSchema(args: GetFileSetSchemaCommandInput, options: __HttpHandlerOptions, cb: (err: any, data?: GetFileSetSchemaCommandOutput) => void): void;
+    /**
+     * @see {@link GetPackageCommand}
+     */
+    getPackage(args: GetPackageCommandInput, options?: __HttpHandlerOptions): Promise<GetPackageCommandOutput>;
+    getPackage(args: GetPackageCommandInput, cb: (err: any, data?: GetPackageCommandOutput) => void): void;
+    getPackage(args: GetPackageCommandInput, options: __HttpHandlerOptions, cb: (err: any, data?: GetPackageCommandOutput) => void): void;
     /**
      * @see {@link GetReleaseCommand}
      */
@@ -96,6 +132,12 @@ export interface Airborne {
     listFiles(args: ListFilesCommandInput, options?: __HttpHandlerOptions): Promise<ListFilesCommandOutput>;
     listFiles(args: ListFilesCommandInput, cb: (err: any, data?: ListFilesCommandOutput) => void): void;
     listFiles(args: ListFilesCommandInput, options: __HttpHandlerOptions, cb: (err: any, data?: ListFilesCommandOutput) => void): void;
+    /**
+     * @see {@link ListFileSetSchemasCommand}
+     */
+    listFileSetSchemas(args: ListFileSetSchemasCommandInput, options?: __HttpHandlerOptions): Promise<ListFileSetSchemasCommandOutput>;
+    listFileSetSchemas(args: ListFileSetSchemasCommandInput, cb: (err: any, data?: ListFileSetSchemasCommandOutput) => void): void;
+    listFileSetSchemas(args: ListFileSetSchemasCommandInput, options: __HttpHandlerOptions, cb: (err: any, data?: ListFileSetSchemasCommandOutput) => void): void;
     /**
      * @see {@link ListOrganisationsCommand}
      */
