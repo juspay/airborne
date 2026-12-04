@@ -87,7 +87,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          cd airborne_dashboard && npm install prettier
+          cd airborne_dashboard && npm ci
           cd ../airborne_docs && npm ci
 
       - name: Check formatting & linting
