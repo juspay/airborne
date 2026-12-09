@@ -2,6 +2,90 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## airborne_server_clients-v0.5.0 - 2026-12-09
+#### Features
+- versioned file sets - (04dd6c2) - sandeep.s
+
+- - -
+
+## v0.51.2 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.51.2 [skip ci] - (4db558a) - Airborne Bot
+
+- - -
+
+## v0.51.1 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.51.1 [skip ci] - (9739bc5) - Airborne Bot
+
+- - -
+
+## v0.51.0 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.51.0 [skip ci] - (a867f54) - Airborne Bot
+
+- - -
+
+## v0.50.0 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.50.0 [skip ci] - (369a874) - Airborne Bot
+
+- - -
+
+## v0.49.1 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.49.1 [skip ci] - (aa9ce4b) - Airborne Bot
+
+- - -
+
+## v0.49.0 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.49.0 [skip ci] - (4bdc1e9) - Airborne Bot
+
+- - -
+
+## v0.48.1 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.48.1 [skip ci] - (78f348d) - Airborne Bot
+
+- - -
+
+## v0.48.0 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.48.0 [skip ci] - (530f1ac) - Airborne Bot
+
+- - -
+
+## v0.47.0 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.47.0 [skip ci] - (2e01695) - Airborne Bot
+
+- - -
+
+## v0.46.0 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.46.0 [skip ci] - (0fe8f4c) - Airborne Bot
+
+- - -
+
+## v0.45.0 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.45.0 [skip ci] - (2d71bbf) - Airborne Bot
+
+- - -
+
+## v0.44.0 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.44.0 [skip ci] - (3a67232) - Airborne Bot
+
+- - -
+
+## v0.43.4 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.43.4 [skip ci] - (9ef8b95) - Airborne Bot
+
+- - -
+
 ## airborne_server_clients-v0.4.1 - 2026-09-11
 #### Bug Fixes
 - default list options to empty array when omitted - (682050c) - Yash Rajput

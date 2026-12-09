@@ -2,6 +2,126 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## smithy-v0.7.0 - 2026-12-09
+#### Features
+- versioned file sets - (04dd6c2) - sandeep.s
+
+- - -
+
+## v0.51.2 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.51.2 [skip ci] - (4db558a) - Airborne Bot
+
+- - -
+
+## v0.51.1 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.51.1 [skip ci] - (9739bc5) - Airborne Bot
+
+- - -
+
+## v0.51.0 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.51.0 [skip ci] - (a867f54) - Airborne Bot
+
+- - -
+
+## v0.50.0 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.50.0 [skip ci] - (369a874) - Airborne Bot
+
+- - -
+
+## v0.49.1 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.49.1 [skip ci] - (aa9ce4b) - Airborne Bot
+
+- - -
+
+## v0.49.0 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.49.0 [skip ci] - (4bdc1e9) - Airborne Bot
+
+- - -
+
+## v0.48.1 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.48.1 [skip ci] - (78f348d) - Airborne Bot
+
+- - -
+
+## v0.48.0 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.48.0 [skip ci] - (530f1ac) - Airborne Bot
+
+- - -
+
+## v0.47.0 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.47.0 [skip ci] - (2e01695) - Airborne Bot
+
+- - -
+
+## v0.46.0 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.46.0 [skip ci] - (0fe8f4c) - Airborne Bot
+
+- - -
+
+## v0.45.0 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.45.0 [skip ci] - (2d71bbf) - Airborne Bot
+
+- - -
+
+## v0.44.0 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.44.0 [skip ci] - (3a67232) - Airborne Bot
+
+- - -
+
+## v0.43.4 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.43.4 [skip ci] - (9ef8b95) - Airborne Bot
+
+- - -
+
+## v0.43.3 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.43.3 [skip ci] - (2ec99de) - Airborne Bot
+
+- - -
+
+## v0.43.2 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.43.2 [skip ci] - (4f5c8aa) - Airborne Bot
+
+- - -
+
+## v0.43.1 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.43.1 [skip ci] - (12393de) - Airborne Bot
+
+- - -
+
+## v0.43.0 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.43.0 [skip ci] - (a9214fc) - Airborne Bot
+
+- - -
+
+## v0.42.1 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.42.1 [skip ci] - (8862e15) - Airborne Bot
+
+- - -
+
+## v0.42.0 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.42.0 [skip ci] - (a706e7f) - Airborne Bot
+
+- - -
+
 ## smithy-v0.6.0 - 2026-07-14
 #### Features
 - include file size in rc - (6a97b2b) - yuvrajjsingh0

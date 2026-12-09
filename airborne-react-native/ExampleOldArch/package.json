@@ -1,6 +1,6 @@
 {
   "name": "ExampleOldArch",
-  "version": "0.51.2",
+  "version": "0.52.0",
   "private": true,
   "scripts": {
     "android": "react-native run-android",

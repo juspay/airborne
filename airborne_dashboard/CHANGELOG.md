@@ -2,6 +2,36 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## airborne_dashboard-v0.16.0 - 2026-12-09
+#### Features
+- versioned file sets - (04dd6c2) - sandeep.s
+
+- - -
+
+## v0.51.2 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.51.2 [skip ci] - (4db558a) - Airborne Bot
+
+- - -
+
+## v0.51.1 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.51.1 [skip ci] - (9739bc5) - Airborne Bot
+
+- - -
+
+## v0.51.0 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.51.0 [skip ci] - (a867f54) - Airborne Bot
+
+- - -
+
+## v0.50.0 - 2026-12-09
+#### Miscellaneous Chores
+- **(version)** v0.50.0 [skip ci] - (369a874) - Airborne Bot
+
+- - -
+
 ## airborne_dashboard-v0.15.2 - 2026-11-10
 #### Bug Fixes
 - bump dashboard npm dependencies to fix audit vulnerabilities - (da01acc) - yuvrajjsingh0

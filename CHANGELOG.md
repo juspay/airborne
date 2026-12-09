@@ -2,6 +2,31 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## v0.52.0 - 2026-12-09
+### Package updates
+- airborne_dashboard bumped to airborne_dashboard-v0.16.0
+- airborne_core_cli bumped to airborne_core_cli-v0.5.0
+- airborne_server bumped to airborne_server-v0.26.0
+- airborne_server_clients bumped to airborne_server_clients-v0.5.0
+- smithy bumped to smithy-v0.7.0
+### Global changes
+#### Continuous Integration
+- scope GITHUB_TOKEN permissions per job - (18d2ab3) - Sandeep S J
+- pass expressions to run steps via env - (4c97c66) - Sandeep S J
+- stop persisting checkout credentials - (7fa421f) - Sandeep S J
+- scope release GitHub App token to contents:write - (4719a0e) - Sandeep S J
+- keep the Maven signing key out of GITHUB_ENV - (f28a73d) - Sandeep S J
+- install dashboard deps from the lockfile - (69a6879) - Sandeep S J
+- create the draft release with gh instead of action-gh-release - (efc7593) - Sandeep S J
+- pin action dependencies with actions.lock - (f8cd34c) - Sandeep S J
+- pin actions inline by commit SHA instead of actions.lock - (ce444e8) - Sandeep S J
+- drop the dependabot config - (c5ad960) - Sandeep S J
+- remove the no-op release job - (5009ce4) - Sandeep S J
+#### Features
+- versioned file sets - (04dd6c2) - sandeep.s
+
+- - -
+
 ## v0.51.2 - 1970-01-01
 ### Package updates
 - airborne_sdk_android bumped to airborne_sdk_android-v0.4.1

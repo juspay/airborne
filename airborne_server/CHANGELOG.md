@@ -2,6 +2,12 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## airborne_server-v0.26.0 - 2026-12-09
+#### Features
+- versioned file sets - (04dd6c2) - sandeep.s
+
+- - -
+
 ## airborne_server-v0.25.1 - 2026-12-02
 #### Bug Fixes
 - **(local)** provision Keycloak email claims for local identity - (b50b794) - Shiva Nandan
