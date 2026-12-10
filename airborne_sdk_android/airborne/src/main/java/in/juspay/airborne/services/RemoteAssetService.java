@@ -32,10 +32,12 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.lang.ref.WeakReference;
 import java.util.HashMap;
 import java.util.zip.ZipEntry;
+import java.util.zip.ZipException;
 import java.util.zip.ZipInputStream;
 
 import in.juspay.airborne.TrackerCallback;
@@ -139,12 +141,20 @@ public class RemoteAssetService {
             newHash = "";
         }
 
+        final Workspace workspace = otaServices.getWorkspace();
+        final String rootPath = workspace.getRoot().getCanonicalPath() + File.separator;
+
         try (ZipInputStream zin = new ZipInputStream(new ByteArrayInputStream(certificates))) {
             ZipEntry distinctFiles;
             while ((distinctFiles = zin.getNextEntry()) != null) {
                 String unzippedFileName = distinctFiles.getName();
                 if (distinctFiles.isDirectory()) {
                     continue;
+                }
+
+                // Reject entries such as "../x" that would resolve outside the workspace (Zip Slip)
+                if (!workspace.open(unzippedFileName).getCanonicalPath().startsWith(rootPath)) {
+                    throw new ZipException("Zip entry outside workspace: " + unzippedFileName);
                 }
 
                 try (ByteArrayOutputStream buffer = new ByteArrayOutputStream()) {
