@@ -2,6 +2,15 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## v0.52.1 - 2026-12-10
+### Package updates
+- airborne_sdk_android bumped to airborne_sdk_android-v0.4.2
+### Global changes
+#### Continuous Integration
+- install the Rust toolchain with rustup - (51f4890) - Yaswanth
+
+- - -
+
 ## v0.52.0 - 2026-12-09
 ### Package updates
 - airborne_dashboard bumped to airborne_dashboard-v0.16.0

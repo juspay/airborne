@@ -2,6 +2,18 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## airborne_sdk_android-v0.4.2 - 2026-12-10
+#### Bug Fixes
+- **(android)** reject certificate zip entries outside the workspace - (ae35680) - Yaswanth
+
+- - -
+
+## v0.52.0 - 2026-12-10
+#### Miscellaneous Chores
+- **(version)** v0.52.0 [skip ci] - (89c80de) - Airborne Bot
+
+- - -
+
 ## airborne_sdk_android-v0.4.1 - 2026-12-02
 #### Bug Fixes
 - **(android)** send Content-Length for request bodies - (bce54dd) - Yaswanth
