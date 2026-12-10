@@ -2,6 +2,12 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## airborne_sdk_android-v0.4.3 - 2026-12-10
+#### Bug Fixes
+- **(android)** read bundled assets when useLocalAssets is on - (700b908) - Yaswanth
+
+- - -
+
 ## airborne_sdk_android-v0.4.2 - 2026-12-10
 #### Bug Fixes
 - **(android)** reject certificate zip entries outside the workspace - (ae35680) - Yaswanth
