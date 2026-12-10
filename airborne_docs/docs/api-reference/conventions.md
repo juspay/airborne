@@ -29,7 +29,7 @@ Get a `TOKEN` via the [Authentication](/docs/api-reference/authentication) flow 
 | `Authorization` | All authenticated endpoints | `Bearer <access_token>` — see [Authentication](/docs/api-reference/authentication). |
 | `x-organisation` | Organisation- and application-scoped endpoints | Organisation name that scopes the call. |
 | `x-application` | Application-scoped endpoints | Application name that scopes the call. |
-| `x-dimension` | Targeted reads (releases, properties, serving) | Dimension filter as `key1=value1;key2=value2`. |
+| `x-dimension` | Targeted reads (releases, properties, serving) | Dimension filter as `key1=value1;key2=value2`. HyperSDK requests (forwarded by sdk-config-server) include `hyper_sdk_version=<version>`; create a `hyper_sdk_version` dimension in the application to target releases by it. |
 | `x-checksum` | `POST /api/file/upload` | Base64-encoded SHA-256 of the uploaded bytes. |
 | `x-force` | `GET /build/...` | Force a rebuild of the requested artifact. |
 | `Content-Length` | Raw file upload | Length of the streamed body. |
