@@ -165,7 +165,7 @@ public class FileProviderService {
         BufferedInputStream data = null;
 
         if (!otaServices.getFromAirborne()) {
-            data = hyperFileUtil.readFileForHyperSDKAsStream(fileName);
+            data = hyperFileUtil.readFileForHyperSDKAsStream(fileName, otaServices.getUseBundledAssets());
         } else {
             if (shouldCheckInternalAssets) {
                 data = readFromInternalStorageAsStream(fileName);

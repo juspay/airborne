@@ -23,7 +23,7 @@ import `in`.juspay.hyperutil.constants.LogSubCategory
 import `in`.juspay.hyperutil.constants.OTAConstants
 import org.json.JSONObject
 
-class OTAServices(private val ctx: Context, val workspace: Workspace, val cleanUpValue: String, val useBundledAssets: Boolean, val trackerCallback: TrackerCallback, val fromAirborne: Boolean = true) {
+class OTAServices(private val ctx: Context, val workspace: Workspace, val cleanUpValue: String, @Volatile var useBundledAssets: Boolean, val trackerCallback: TrackerCallback, val fromAirborne: Boolean = true) {
     val fileProviderService: FileProviderService = FileProviderService(this)
     val remoteAssetService: RemoteAssetService = RemoteAssetService(this)
     var clientId: String? = null
