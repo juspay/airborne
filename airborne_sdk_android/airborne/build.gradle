@@ -127,7 +127,7 @@ dependencies {
     implementation('androidx.appcompat:appcompat:1.1.0')
     implementation('com.squareup.okhttp3:okhttp:3.3.0')
 
-    api ('in.juspay:hyperutil:2.2.9-rc.18')
+    api ('in.juspay:hyperutil:2.2.10-rc.06')
 
     testImplementation('junit:junit:4.13.2')
     androidTestImplementation('androidx.test.ext:junit:1.2.1')
