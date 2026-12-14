@@ -36,6 +36,7 @@ import `in`.juspay.hyperutil.constants.LogSubCategory
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedInputStream
+import java.io.ByteArrayInputStream
 import java.io.File
 import java.lang.ref.WeakReference
 import java.util.concurrent.Callable
@@ -575,6 +576,14 @@ class ApplicationManager(
     }
 
     fun readSplitAsStream(fileName: String): BufferedInputStream {
+        // Reachable from JS (React Native getFileContent), so refuse names that leave the package.
+        if (!PackagePaths.staysInsidePackage(fileName)) {
+            trackError(
+                "read_package_file",
+                JSONObject().put("fileName", fileName).put("error", "path leaves the package directory")
+            )
+            return BufferedInputStream(ByteArrayInputStream(ByteArray(0)))
+        }
         return readFileAsStream("$PACKAGE_DIR_NAME/$fileName")
     }
 
