@@ -339,6 +339,10 @@ export async function createFileMapping(
   const mappingFile = path.join(airborneDir, "mappings.json");
 
   try {
+    // `.airborne/` is normally created by `login`, but not in CI (the token
+    // goes to /tmp) or on a fresh checkout (the directory is gitignored).
+    await fs.promises.mkdir(airborneDir, { recursive: true, mode: 0o700 });
+
     // Read existing mappings if file exists
     let mappings = {};
     try {
