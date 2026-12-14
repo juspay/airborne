@@ -49,4 +49,27 @@ class PackagePathsTest {
             "./a.js"
         ).forEach { path -> assertTrue(path, PackagePaths.isPackageRelativePath(path)) }
     }
+
+    @Test
+    fun staysInsidePackageRejectsPathsThatLeave() {
+        listOf(
+            "",
+            "/",
+            "..",
+            "/../x",
+            " ../x",
+            "a/../../x",
+            "../../../../shared_prefs/session.xml"
+        ).forEach { path -> assertFalse(path, PackagePaths.staysInsidePackage(path)) }
+    }
+
+    @Test
+    fun staysInsidePackageAcceptsWhatWorkspaceTrims() {
+        listOf(
+            "index.android.bundle",
+            "/index.android.bundle",
+            "a/b.js/",
+            " /a/b.js "
+        ).forEach { path -> assertTrue(path, PackagePaths.staysInsidePackage(path)) }
+    }
 }

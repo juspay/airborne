@@ -38,10 +38,19 @@ internal data class ReleaseConfig(
                 throw JSONException("Property '$key' is not a valid URL.")
             }
 
+        // Downloads are written to file_path inside the package, so it must not lead out of it.
+        private fun JSONObject.getFilePath(): String {
+            val path = this.getString("file_path")
+            if (!PackagePaths.staysInsidePackage(path)) {
+                throw JSONException("Property 'file_path' leaves the package directory: $path")
+            }
+            return path
+        }
+
         private fun JSONArray.getSplit(i: Int) =
             try {
                 val json = this.getJSONObject(i)
-                Split(json.getURL("url"), json.getString("file_path"), if (json.has("is_downloaded")) json.getBoolean("is_downloaded") else null, if (json.has("checksum")) json.getString("checksum") else "")
+                Split(json.getURL("url"), json.getFilePath(), if (json.has("is_downloaded")) json.getBoolean("is_downloaded") else null, if (json.has("checksum")) json.getString("checksum") else "")
             } catch (e: JSONException) {
                 throw JSONException("JSON at index '$i' is not a valid Split")
             }
@@ -85,7 +94,7 @@ internal data class ReleaseConfig(
         fun packageFromJSON(json: JSONObject): PackageManifest {
             val indexValue = json.get("index")
             val indexSplit: Split = if (indexValue is JSONObject) {
-                Split(indexValue.getURL("url"), indexValue.getString("file_path"), if (json.has("is_downloaded")) json.getBoolean("is_downloaded") else null, if (indexValue.has("checksum")) indexValue.getString("checksum") else "")
+                Split(indexValue.getURL("url"), indexValue.getFilePath(), if (json.has("is_downloaded")) json.getBoolean("is_downloaded") else null, if (indexValue.has("checksum")) indexValue.getString("checksum") else "")
             } else {
                 Split(json.getURL("index"))
             }
