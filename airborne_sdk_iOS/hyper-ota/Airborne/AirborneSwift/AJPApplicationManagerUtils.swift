@@ -210,12 +210,13 @@ class AJPApplicationManagerUtils {
     func moveAllPackagesFromTempToMain() {
         let tempDirPath = fileUtil.fullPathInStorageForFilePath(AJPApplicationConstants.AIRBORNE_TEMP_DIR, inFolder: AJPApplicationConstants.AIRBORNE_PACKAGE_DIR)
 
-        guard let tempFiles = try? FileManager.default.contentsOfDirectory(atPath: tempDirPath) else {
+        guard FileManager.default.fileExists(atPath: tempDirPath) else {
             let map = NSMutableDictionary()
             map["error"] = "Could not read temp directory"
             tracker.trackError("temp_directory_read_failed", value: map)
             return
         }
+        let tempFiles = getAllFilesInDirectory(AJPApplicationConstants.AIRBORNE_PACKAGE_DIR, subFolder: AJPApplicationConstants.AIRBORNE_TEMP_DIR, includeSubfolders: true)
 
         for fileName in tempFiles {
             do {
