@@ -186,7 +186,12 @@ pub async fn get_files_by_file_keys_async(
     match redis_cache {
         Some(cache) => {
             for file_key in &file_paths {
-                let cache_key = cache.key(&organisation, &application, &["file_entry", file_key]);
+                let cache_key = cache.key_high_cardinality(
+                    &organisation,
+                    &application,
+                    "file_entry",
+                    &[file_key],
+                );
 
                 match cache.get::<FileEntry>(&cache_key).await {
                     Ok(Some(file_entry)) => {
@@ -280,7 +285,12 @@ pub async fn get_files_by_file_keys_async(
                     .as_ref()
                     .map(|tag| format!("{}@tag:{}", file_entry.file_path, tag));
 
-                let cache_key = cache.key(&organisation, &application, &["file_entry", &file_key]);
+                let cache_key = cache.key_high_cardinality(
+                    &organisation,
+                    &application,
+                    "file_entry",
+                    &[&file_key],
+                );
                 debug!("Caching file {}: {:?}", file_key, file_entry);
 
                 // Cache for 3 days
@@ -293,8 +303,12 @@ pub async fn get_files_by_file_keys_async(
                 }
 
                 if let Some(fk_tag) = file_key_tag {
-                    let cache_key_tag =
-                        cache.key(&organisation, &application, &["file_entry", &fk_tag]);
+                    let cache_key_tag = cache.key_high_cardinality(
+                        &organisation,
+                        &application,
+                        "file_entry",
+                        &[&fk_tag],
+                    );
                     debug!("Caching file {}: {:?}", fk_tag, file_entry);
 
                     if let Err(e) = cache

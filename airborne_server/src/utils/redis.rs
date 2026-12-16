@@ -16,6 +16,20 @@ pub struct RedisKey {
     labels: Vec<String>,
 }
 
+/// Number of fixed (non key-hierarchy) labels: instance, prefix, org, app.
+const FIXED_LABELS: usize = 4;
+
+impl RedisKey {
+    /// Keep only the first `levels` key-hierarchy labels; report the rest as
+    /// `"none"`. The Redis key string itself is unchanged.
+    fn with_labeled_levels(mut self, levels: usize) -> Self {
+        for level in self.labels.iter_mut().skip(FIXED_LABELS + levels) {
+            *level = "none".to_string();
+        }
+        self
+    }
+}
+
 #[derive(Clone)]
 pub struct RedisCache {
     conn: Arc<ConnectionManager>,
@@ -85,11 +99,29 @@ impl RedisCache {
     /// can still appear in the key string that is logged, so callers should
     /// pass a non-secret token (e.g. a hash) rather than the raw secret.
     pub fn key_unlabeled(&self, organisation: &str, application: &str, parts: &[&str]) -> RedisKey {
-        let mut redis_key = self.key(organisation, application, parts);
-        for level in redis_key.labels.iter_mut().skip(4) {
-            *level = "none".to_string();
-        }
-        redis_key
+        self.key(organisation, application, parts)
+            .with_labeled_levels(0)
+    }
+
+    /// Build the key `"prefix:org:app:namespace:part1:part2:..."`, labelling
+    /// metrics with `namespace` only (`level_1`); every level from `parts` is
+    /// reported as `"none"`.
+    ///
+    /// Use this whenever `parts` name an individual entity (a file path +
+    /// version/tag, a package id, ...). Labelling them would create a new time
+    /// series per entity — e.g. one per file in a release config.
+    pub fn key_high_cardinality(
+        &self,
+        organisation: &str,
+        application: &str,
+        namespace: &str,
+        parts: &[&str],
+    ) -> RedisKey {
+        let mut all_parts = Vec::with_capacity(1 + parts.len());
+        all_parts.push(namespace);
+        all_parts.extend_from_slice(parts);
+        self.key(organisation, application, &all_parts)
+            .with_labeled_levels(1)
     }
 
     /// GET and JSON-deserialize into T. Returns Ok(None) on cache miss.
@@ -222,5 +254,54 @@ impl RedisCache {
         let _ = self.set_ex(key, &val, ttl_secs).await;
 
         Ok(val)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn redis_key(parts: &[&str]) -> RedisKey {
+        let mut labels = vec![
+            "instance".to_string(),
+            "prefix".to_string(),
+            "org".to_string(),
+            "app".to_string(),
+        ];
+        for i in 0..CACHE_KEY_LEVELS {
+            labels.push(parts.get(i).unwrap_or(&"none").to_string());
+        }
+        RedisKey {
+            key: format!("prefix:org:app:{}", parts.join(":")),
+            labels,
+        }
+    }
+
+    #[test]
+    fn labeled_levels_keeps_namespace_and_drops_ids() {
+        let key = redis_key(&["file_entry", "index.js@version:3"]).with_labeled_levels(1);
+        assert_eq!(key.key, "prefix:org:app:file_entry:index.js@version:3");
+        assert_eq!(
+            key.labels,
+            [
+                "instance",
+                "prefix",
+                "org",
+                "app",
+                "file_entry",
+                "none",
+                "none",
+                "none",
+                "none"
+            ]
+        );
+    }
+
+    #[test]
+    fn zero_labeled_levels_drops_all_levels() {
+        let key = redis_key(&["state_hash"]).with_labeled_levels(0);
+        assert_eq!(key.key, "prefix:org:app:state_hash");
+        assert_eq!(&key.labels[..4], ["instance", "prefix", "org", "app"]);
+        assert!(key.labels[4..].iter().all(|l| l == "none"));
     }
 }
