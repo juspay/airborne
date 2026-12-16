@@ -263,7 +263,7 @@ The Airborne server can **push** its own Prometheus metrics to a [Victoria Metri
 | --- | --- | --- | --- |
 | `VICTORIA_METRICS_INSERT_URL` | No | _(empty)_ | Base URL of a Victoria Metrics instance. When non-empty, the server POSTs its metrics to `{url}/api/v1/import/prometheus` every 30 seconds. When empty, no metrics are pushed. |
 
-Today the exported metrics are the Redis cache counters — `redis_cache_hits_total`, `redis_cache_misses_total`, and `redis_cache_fails_total` — labelled by instance, key prefix, organisation, application, and key-hierarchy level (useful for gauging cache effectiveness). There is no scrape endpoint; delivery is push-only.
+Today the exported metrics are the Redis cache counters — `redis_cache_hits_total`, `redis_cache_misses_total`, and `redis_cache_fails_total` — labelled by instance, key prefix, organisation, application, and key-hierarchy level (useful for gauging cache effectiveness). Only the key's namespace (e.g. `file_entry`, `package`) is recorded as a level; per-entity identifiers such as file paths, versions, tags, and package ids are reported as `none` so label cardinality stays bounded. There is no scrape endpoint; delivery is push-only.
 
 ## Analytics server
 
