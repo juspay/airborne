@@ -1,6 +1,6 @@
 use std::{future::Future, sync::Arc};
 
-use log::{error, info};
+use log::{debug, error, info};
 use redis::aio::ConnectionManager;
 use redis::AsyncCommands;
 use serde::{de::DeserializeOwned, Serialize};
@@ -116,7 +116,7 @@ impl RedisCache {
                     error!("Failed to decode cache {key}: {e}");
                     ABError::InternalServerError("service error".to_string())
                 })?;
-                info!("Cache hit for key {:?}", redis_key);
+                debug!("Cache hit for key {:?}", redis_key);
                 CACHE_HITS.with_label_values(&redis_key.labels).inc();
                 Ok(Some(val))
             }
@@ -148,7 +148,7 @@ impl RedisCache {
                     error!("Failed to decode cache {key}: {e}");
                     ABError::InternalServerError("service error".to_string())
                 })?;
-                info!("Cache hit for key {:?}", redis_key);
+                debug!("Cache hit for key {:?}", redis_key);
                 CACHE_HITS.with_label_values(&redis_key.labels).inc();
                 Ok(Some(val))
             }
