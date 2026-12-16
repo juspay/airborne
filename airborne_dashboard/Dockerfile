@@ -1,4 +1,4 @@
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
@@ -12,8 +12,15 @@ COPY . .
 
 RUN npm run build
 
-FROM node:20-alpine AS runner
-RUN apk add --no-cache libc6-compat
+FROM node:24-alpine AS runner
+# Pick up OS security fixes newer than the base tag, and drop the bundled package
+# managers (npm/npx/corepack/yarn): the runtime only runs `node server.js`, so
+# their vendored dependencies would only add scanner findings.
+RUN apk upgrade --no-cache \
+ && apk add --no-cache libc6-compat \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+           /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 WORKDIR /app
 
 ENV NODE_ENV=production
