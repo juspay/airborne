@@ -9,7 +9,7 @@ structure UpdateFileRequest {
     @httpLabel
     file_key: String
 
-    /// New tag to update the file with
+    /// New tag to update the file with. Send an empty string to remove the file's tag.
     @required
     tag: String
 
@@ -25,7 +25,7 @@ structure UpdateFileRequest {
 }
 
 
-/// Update the tag of an existing file, identified by its file key in the path (a file path with a version or tag, e.g. "path/to/file@version:3" or "path/to/file@tag:prod"). Pass the organisation and application in the x-organisation and x-application headers. Returns the updated file. Requires a bearer token.
+/// Update the tag of an existing file, identified by its file key in the path (a file path with a version or tag, e.g. "path/to/file@version:3" or "path/to/file@tag:prod"). An empty tag removes the file's tag. Pass the organisation and application in the x-organisation and x-application headers. Returns the updated file. Requires a bearer token.
 @tags(["Files"])
 @http(method: "PATCH", uri: "/api/file/{file_key}")
 @requiresauth
@@ -48,7 +48,7 @@ structure CreateFileRequest {
     @required
     url: String
 
-    /// Tag to identify the file
+    /// Tag to identify the file. An empty tag is treated as no tag.
     tag: String
 
     /// Metadata associated with the file in Stringified JSON format or a file attachment
@@ -185,7 +185,7 @@ structure UploadFileRequest {
     @required
     file_path: String
 
-    /// tag to identify the file
+    /// Tag to identify the file. An empty tag is treated as no tag.
     @httpQuery("tag")
     tag: String
 
