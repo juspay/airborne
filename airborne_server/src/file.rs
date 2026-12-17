@@ -135,7 +135,8 @@ async fn create_file(
     };
 
     let pool = state.db_pool.clone();
-    let request = req.into_inner();
+    let mut request = req.into_inner();
+    request.tag = utils::normalize_tag(request.tag.take());
 
     let db_organisation = organisation.clone();
     let db_application = application.clone();
@@ -243,7 +244,10 @@ async fn bulk_create_files(
     )?;
 
     let pool = state.db_pool.clone();
-    let request = req.into_inner();
+    let mut request = req.into_inner();
+    for file_req in &mut request.files {
+        file_req.tag = utils::normalize_tag(file_req.tag.take());
+    }
 
     let (inserted_files, skipped_files) = run_blocking!({
         let mut conn = pool.get()?;
@@ -656,11 +660,12 @@ async fn update_file(
     )?;
 
     let pool = state.db_pool.clone();
-    let request = req.into_inner();
+    // An empty tag removes the file's tag.
+    let new_tag = utils::normalize_tag(Some(req.into_inner().tag));
 
     let db_organisation = organisation.clone();
     let db_application = application.clone();
-    let db_file_tag = request.tag.clone();
+    let db_file_tag = new_tag.clone();
     let db_file_path = input_file_path.clone();
     let (file, opt_old_tag) = run_blocking!({
         let mut conn = pool.get()?;
@@ -703,15 +708,17 @@ async fn update_file(
 
     // remove both tags for file_entry (old and new) from redis cache if exists
     if let Some(ref cache) = state.redis_cache {
-        let cache_key = cache.key(
-            &organisation,
-            &application,
-            &[
-                "file_entry",
-                &format!("{}@tag:{}", &input_file_path, &request.tag),
-            ],
-        );
-        let _ = cache.del(&cache_key).await;
+        if let Some(ref new_tag) = new_tag {
+            let cache_key = cache.key(
+                &organisation,
+                &application,
+                &[
+                    "file_entry",
+                    &format!("{}@tag:{}", &input_file_path, new_tag),
+                ],
+            );
+            let _ = cache.del(&cache_key).await;
+        }
         if let Some(old_tag) = opt_old_tag {
             let old_cache_key = cache.key(
                 &organisation,
@@ -750,7 +757,7 @@ async fn upload_file(
     )?;
 
     let file_path_str = query.file_path.clone();
-    let tag_str = query.tag.clone();
+    let tag_str = utils::normalize_tag(query.tag.clone());
 
     let file_size = req
         .headers()
