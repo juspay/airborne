@@ -25,8 +25,9 @@ RUN cargo build --release
 RUN ls -la /app/target/release/
 
 # Final production image
-FROM ubuntu:25.10 AS prod
+FROM ubuntu:26.04 AS prod
 RUN apt-get update && \
+    apt-get upgrade -y --no-install-recommends && \
     apt-get install -y --no-install-recommends ca-certificates curl libpq5 && \
     rm -rf /var/lib/apt/lists/*
 
