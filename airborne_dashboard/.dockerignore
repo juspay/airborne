@@ -1,0 +1,6 @@
+# The builder runs `npm ci` + `next build` itself; never copy host artifacts over them
+# (e.g. macOS-native binaries from a local node_modules).
+node_modules/
+.next/
+.git/
+.env*
