@@ -89,7 +89,7 @@ curl -s -X POST "<token_endpoint>" \
 
 The token must pass the same validation as any other token, including an `aud` that contains `OIDC_CLIENT_ID`. Airborne reads the client ID from the token's `azp`, `client_id` or `cid` claim and runs the request as the registered service account. There is no refresh token; request a new token when it expires.
 
-Register, list and delete service accounts with `POST`, `GET` and `DELETE` on `/api/service-accounts` (organisation-scoped). See [Service accounts](/docs/dashboard/service-accounts) for the client requirements and the full flow.
+Register, list, change the role of and delete service accounts under `/api/service-accounts` (organisation-scoped). See [Service accounts](/docs/dashboard/service-accounts) for the client requirements and the full flow.
 
 ## 4. Current user
 
