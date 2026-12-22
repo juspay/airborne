@@ -41,6 +41,10 @@ interface ServiceAccount {
   description: string;
   created_by: string;
   created_at: string;
+  // Organisation role; null if the membership was removed outside the service accounts API.
+  role: string | null;
+  // Roles granted on individual applications (from the application Users page).
+  applications: { application: string; role: string }[];
 }
 
 type ServiceAccountListResponse = { data: ServiceAccount[] };
@@ -63,25 +67,25 @@ const PAGE_AUTHZ = definePagePermissions({
   create_roles: permission("organisation_role", "create", "org"),
   read_service_accounts: permission("service_account", "read", "org"),
   create_service_account: permission("service_account", "create", "org"),
+  update_service_account: permission("service_account", "update", "org"),
   delete_service_account: permission("service_account", "delete", "org"),
 });
 
 function ServiceAccountsSection({
   canCreate,
+  canUpdate,
   canDelete,
-  members,
   roles,
-  onChange,
 }: {
   canCreate: boolean;
+  canUpdate: boolean;
   canDelete: boolean;
-  members: User[];
   roles: RoleOption[];
-  onChange: () => void;
 }) {
   const { token, org } = useAppContext();
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
   const [accountToDelete, setAccountToDelete] = useState<ServiceAccount | null>(null);
+  const [updatingClientId, setUpdatingClientId] = useState<string | null>(null);
   const [clientId, setClientId] = useState("");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -104,11 +108,6 @@ function ServiceAccountsSection({
       setRole(roleValues.includes("read") ? "read" : roleValues[0]);
     }
   }, [roleValues, role]);
-
-  const rolesByEmail = useMemo(
-    () => new Map(members.map((member) => [member.username.toLowerCase(), member.roles])),
-    [members]
-  );
 
   const normalisedName = name.trim().toLowerCase();
   const isNameValid = SERVICE_ACCOUNT_NAME_PATTERN.test(normalisedName);
@@ -137,7 +136,6 @@ function ServiceAccountsSection({
       toastSuccess("Service account registered", `${account.name} can now authenticate as ${account.email}`);
       resetRegisterForm();
       mutate();
-      onChange();
     } catch {
       // apiFetch shows the error toast
     } finally {
@@ -156,9 +154,26 @@ function ServiceAccountsSection({
       toastSuccess("Service account deleted", `${accountToDelete.name} no longer has access`);
       setAccountToDelete(null);
       mutate();
-      onChange();
     } catch {
       // apiFetch shows the error toast
+    }
+  };
+
+  const handleRoleChange = async (account: ServiceAccount, newRole: string) => {
+    if (newRole === account.role) return;
+    setUpdatingClientId(account.client_id);
+    try {
+      await apiFetch(
+        `/service-accounts/${encodeURIComponent(account.client_id)}/role`,
+        { method: "POST", body: { role: newRole } },
+        { token, org }
+      );
+      toastSuccess("Role updated", `${account.name} now has the ${newRole} role`);
+      mutate();
+    } catch {
+      // apiFetch shows the error toast
+    } finally {
+      setUpdatingClientId(null);
     }
   };
 
@@ -199,14 +214,7 @@ function ServiceAccountsSection({
                     <Bot className="h-4 w-4 text-muted-foreground" />
                   </div>
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-medium">{account.name}</p>
-                      {(rolesByEmail.get(account.email.toLowerCase()) ?? []).map((memberRole) => (
-                        <Badge key={memberRole} variant="outline" className="text-xs">
-                          {memberRole}
-                        </Badge>
-                      ))}
-                    </div>
+                    <p className="font-medium">{account.name}</p>
                     <p className="truncate text-xs text-muted-foreground">{account.email}</p>
                     <p className="truncate text-xs text-muted-foreground">
                       Client ID: <code className="font-mono">{account.client_id}</code>
@@ -214,12 +222,45 @@ function ServiceAccountsSection({
                     {account.description && (
                       <p className="mt-0.5 text-xs text-muted-foreground">{account.description}</p>
                     )}
+                    {account.applications.length > 0 && (
+                      <div className="mt-1 flex flex-wrap items-center gap-1">
+                        <span className="text-xs text-muted-foreground">Apps:</span>
+                        {account.applications.map((app) => (
+                          <Badge key={app.application} variant="outline" className="text-xs">
+                            {app.application}: {app.role}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <span className="text-xs text-muted-foreground">
+                  <span className="hidden text-xs text-muted-foreground sm:inline">
                     Registered {new Date(account.created_at).toLocaleDateString()}
                   </span>
+                  {canUpdate ? (
+                    <Select
+                      value={account.role ?? undefined}
+                      onValueChange={(newRole) => handleRoleChange(account, newRole)}
+                      disabled={updatingClientId === account.client_id}
+                    >
+                      <SelectTrigger className="h-8 w-32" aria-label={`Organisation role for ${account.name}`}>
+                        <SelectValue placeholder="No org role" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(account.role && !roleValues.includes(account.role)
+                          ? [account.role, ...roleValues]
+                          : roleValues
+                        ).map((roleValue) => (
+                          <SelectItem key={roleValue} value={roleValue}>
+                            {roleValue}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ) : (
+                    <Badge variant="outline">{account.role ?? "no org role"}</Badge>
+                  )}
                   {canDelete && (
                     <Button
                       variant="ghost"
@@ -234,6 +275,10 @@ function ServiceAccountsSection({
                 </div>
               </div>
             ))}
+            <p className="pt-2 text-xs text-muted-foreground">
+              The role above applies to the whole organisation. To grant a role on a single application, add the service
+              account&apos;s email on that application&apos;s Users page.
+            </p>
           </div>
         )}
       </CardContent>
@@ -408,10 +453,9 @@ export default function OrganisationUsersPage() {
       {permissions.can("read_service_accounts") && (
         <ServiceAccountsSection
           canCreate={permissions.can("create_service_account")}
+          canUpdate={permissions.can("update_service_account")}
           canDelete={permissions.can("delete_service_account")}
-          members={members}
           roles={roleData?.roles || []}
-          onChange={() => mutate()}
         />
       )}
     </div>
