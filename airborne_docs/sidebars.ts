@@ -144,6 +144,7 @@ const sidebars: SidebarsConfig = {
             "dashboard/remote-configs",
             "dashboard/views",
             "dashboard/access-tokens",
+            "dashboard/service-accounts",
           ],
         },
       ],

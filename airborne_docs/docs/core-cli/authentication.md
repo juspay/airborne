@@ -13,6 +13,10 @@ Run [`configure --base-url`](/docs/core-cli/getting-started#configure-the-api-ba
 
 Generate a client ID and client secret from the Airborne dashboard. See [access tokens in the dashboard](/docs/dashboard/access-tokens) for how to create and manage them.
 
+:::tip[Using a service account]
+With a [service account](/docs/dashboard/service-accounts), skip `PostLogin`: get the access token from your identity provider with the client credentials grant, then pass it to commands with `--token` as shown [below](#using-the-token).
+:::
+
 ## Obtaining a token with PostLogin
 
 ```bash
