@@ -35,6 +35,7 @@ use diesel::{
     prelude::*,
     result::{DatabaseErrorKind, Error as DieselError},
 };
+use futures::future::try_join_all;
 use log::{info, warn};
 
 use crate::{
@@ -58,6 +59,7 @@ pub fn add_routes() -> Scope {
     Scope::new("")
         .service(register_service_account)
         .service(list_service_accounts)
+        .service(update_service_account_role)
         .service(delete_service_account)
 }
 
@@ -199,6 +201,55 @@ fn build_email(name: &str, organisation: &str) -> String {
     )
 }
 
+fn validate_role(role: &str) -> airborne_types::Result<String> {
+    let role = role.trim();
+    if role.is_empty() {
+        return Err(ABError::BadRequest("Role cannot be empty".to_string()));
+    }
+    if role.eq_ignore_ascii_case("owner") {
+        return Err(ABError::BadRequest(
+            "Service accounts cannot be organisation owners".to_string(),
+        ));
+    }
+    Ok(role.to_string())
+}
+
+async fn find_in_org(
+    state: &AppState,
+    client_id: &str,
+    organisation: &str,
+) -> airborne_types::Result<ServiceAccountEntry> {
+    let pool = state.db_pool.clone();
+    let client_id = client_id.to_string();
+    let organisation = organisation.to_string();
+    run_blocking!({
+        let mut conn = pool.get()?;
+        sa::service_accounts
+            .filter(sa::client_id.eq(&client_id))
+            .filter(sa::organisation.eq(&organisation))
+            .first::<ServiceAccountEntry>(&mut conn)
+            .optional()
+            .map_err(ABError::from)
+    })?
+    .ok_or_else(|| ABError::NotFound("Service account not found".to_string()))
+}
+
+/// Attach the service account's current organisation and application roles.
+async fn with_roles(
+    state: &AppState,
+    entry: ServiceAccountEntry,
+) -> airborne_types::Result<ServiceAccountResponse> {
+    let summary = state
+        .authz_provider
+        .get_user_access_summary(state, &entry.email)
+        .await?;
+    let access = summary
+        .organisations
+        .into_iter()
+        .find(|org| org.name == entry.organisation);
+    Ok(ServiceAccountResponse::new(entry, access))
+}
+
 #[authz(
     resource = "service_account",
     action = "create",
@@ -217,15 +268,7 @@ async fn register_service_account(
 
     let client_id = validate_client_id(&body.client_id, &state.env.authn_client_id)?;
     let name = validate_name(&body.name)?;
-    let role = body.role.trim().to_string();
-    if role.is_empty() {
-        return Err(ABError::BadRequest("Role cannot be empty".to_string()));
-    }
-    if role.eq_ignore_ascii_case("owner") {
-        return Err(ABError::BadRequest(
-            "Service accounts cannot be organisation owners".to_string(),
-        ));
-    }
+    let role = validate_role(&body.role)?;
 
     let entry = ServiceAccountEntry {
         client_id,
@@ -287,7 +330,7 @@ async fn register_service_account(
         "[SERVICE ACCOUNT] Registered '{}' (client '{}') in org '{}' with role '{}'",
         entry.name, entry.client_id, organisation, role
     );
-    Ok(Json(entry.into()))
+    Ok(Json(ServiceAccountResponse::with_role(entry, role)))
 }
 
 #[authz(
@@ -314,9 +357,49 @@ async fn list_service_accounts(
             .map_err(ABError::from)
     })?;
 
-    Ok(Json(ListResponse {
-        data: entries.into_iter().map(Into::into).collect(),
-    }))
+    let data = try_join_all(
+        entries
+            .into_iter()
+            .map(|entry| with_roles(state.get_ref(), entry)),
+    )
+    .await?;
+    Ok(Json(ListResponse { data }))
+}
+
+#[authz(
+    resource = "service_account",
+    action = "update",
+    org_roles = ["owner", "admin"],
+    app_roles = []
+)]
+#[post("/{client_id}/role")]
+async fn update_service_account_role(
+    req: HttpRequest,
+    path: web::Path<String>,
+    body: Json<UpdateServiceAccountRoleRequest>,
+    auth_response: ReqData<AuthResponse>,
+    state: web::Data<AppState>,
+) -> airborne_types::Result<Json<ServiceAccountResponse>> {
+    let (organisation, auth) = get_org_context(&req)?;
+    let role = validate_role(&body.role)?;
+    let entry = find_in_org(state.get_ref(), &path.into_inner(), &organisation).await?;
+
+    state
+        .authz_provider
+        .update_organisation_user(
+            state.get_ref(),
+            &auth.sub,
+            &organisation,
+            &entry.email,
+            &role,
+        )
+        .await?;
+
+    info!(
+        "[SERVICE ACCOUNT] Set role of '{}' (client '{}') in org '{}' to '{}'",
+        entry.name, entry.client_id, organisation, role
+    );
+    Ok(Json(with_roles(state.get_ref(), entry).await?))
 }
 
 #[authz(
@@ -374,7 +457,9 @@ async fn delete_service_account(
 
 #[cfg(test)]
 mod tests {
-    use super::{build_email, is_service_account_email, validate_client_id, validate_name};
+    use super::{
+        build_email, is_service_account_email, validate_client_id, validate_name, validate_role,
+    };
 
     #[test]
     fn validates_and_normalises_names() {
@@ -395,6 +480,15 @@ mod tests {
         assert!(validate_client_id("", "airborne").is_err());
         assert!(validate_client_id("has/slash", "airborne").is_err());
         assert!(validate_client_id("airborne", "airborne").is_err());
+    }
+
+    #[test]
+    fn validates_roles() {
+        assert_eq!(validate_role(" write ").unwrap(), "write");
+        assert_eq!(validate_role("release_manager").unwrap(), "release_manager");
+        assert!(validate_role("").is_err());
+        assert!(validate_role("owner").is_err());
+        assert!(validate_role("Owner").is_err());
     }
 
     #[test]
