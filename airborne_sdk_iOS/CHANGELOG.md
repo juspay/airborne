@@ -2,6 +2,42 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## airborne_sdk_ios-v0.10.1 - 2026-12-22
+#### Bug Fixes
+- **(ios)** move package files from temp to main recursively - (7f3513d) - αʋι892ɳαʂԋ
+
+- - -
+
+## v0.52.2 - 2026-12-22
+#### Miscellaneous Chores
+- **(version)** v0.52.2 [skip ci] - (3fd8374) - Airborne Bot
+
+- - -
+
+## v0.52.1 - 2026-12-22
+#### Miscellaneous Chores
+- **(version)** v0.52.1 [skip ci] - (c38e083) - Airborne Bot
+
+- - -
+
+## v0.52.0 - 2026-12-22
+#### Miscellaneous Chores
+- **(version)** v0.52.0 [skip ci] - (89c80de) - Airborne Bot
+
+- - -
+
+## v0.51.2 - 2026-12-22
+#### Miscellaneous Chores
+- **(version)** v0.51.2 [skip ci] - (4db558a) - Airborne Bot
+
+- - -
+
+## v0.51.1 - 2026-12-22
+#### Miscellaneous Chores
+- **(version)** v0.51.1 [skip ci] - (9739bc5) - Airborne Bot
+
+- - -
+
 ## airborne_sdk_ios-v0.10.0 - 2026-11-18
 #### Features
 - **(ios)** add configurable identifier and storage prefixes, remove hardcoded Juspay references - (fe3a768) - Balaganesh S
