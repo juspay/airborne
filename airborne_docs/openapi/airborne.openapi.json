@@ -989,10 +989,10 @@
                     {
                         "name": "tag",
                         "in": "query",
-                        "description": "tag to identify the file",
+                        "description": "Tag to identify the file. An empty tag is treated as no tag.",
                         "schema": {
                             "type": "string",
-                            "description": "tag to identify the file"
+                            "description": "Tag to identify the file. An empty tag is treated as no tag."
                         }
                     },
                     {
@@ -1095,7 +1095,7 @@
         },
         "/api/file/{file_key}": {
             "patch": {
-                "description": "Update the tag of an existing file, identified by its file key in the path (a file path with a version or tag, e.g. \"path/to/file@version:3\" or \"path/to/file@tag:prod\"). Pass the organisation and application in the x-organisation and x-application headers. Returns the updated file. Requires a bearer token.",
+                "description": "Update the tag of an existing file, identified by its file key in the path (a file path with a version or tag, e.g. \"path/to/file@version:3\" or \"path/to/file@tag:prod\"). An empty tag removes the file's tag. Pass the organisation and application in the x-organisation and x-application headers. Returns the updated file. Requires a bearer token.",
                 "operationId": "UpdateFile",
                 "requestBody": {
                     "content": {
@@ -3143,7 +3143,7 @@
                     },
                     "tag": {
                         "type": "string",
-                        "description": "Tag to identify the file"
+                        "description": "Tag to identify the file. An empty tag is treated as no tag."
                     },
                     "metadata": {
                         "description": "Metadata associated with the file in Stringified JSON format or a file attachment"
@@ -4664,7 +4664,7 @@
                 "properties": {
                     "tag": {
                         "type": "string",
-                        "description": "New tag to update the file with"
+                        "description": "New tag to update the file with. Send an empty string to remove the file's tag."
                     }
                 },
                 "required": [

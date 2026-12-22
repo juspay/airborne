@@ -88,3 +88,32 @@ pub fn base64_to_hex(value: &str) -> String {
         Err(_) => String::new(), // return empty string on invalid base64
     }
 }
+
+/// A blank tag means "no tag": store `NULL`, never `''`.
+pub fn normalize_tag(tag: Option<String>) -> Option<String> {
+    tag.filter(|t| !t.trim().is_empty())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::normalize_tag;
+
+    #[test]
+    fn blank_tags_become_none() {
+        assert_eq!(normalize_tag(None), None);
+        assert_eq!(normalize_tag(Some(String::new())), None);
+        assert_eq!(normalize_tag(Some("  \t".to_string())), None);
+    }
+
+    #[test]
+    fn non_blank_tags_are_kept_as_is() {
+        assert_eq!(
+            normalize_tag(Some("v1.0.1".to_string())),
+            Some("v1.0.1".to_string())
+        );
+        assert_eq!(
+            normalize_tag(Some(" v1 ".to_string())),
+            Some(" v1 ".to_string())
+        );
+    }
+}
