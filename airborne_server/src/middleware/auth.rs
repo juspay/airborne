@@ -17,7 +17,7 @@ use std::{
     rc::Rc,
 };
 
-use crate::types::AppState;
+use crate::{service_account::resolve_identity, types::AppState};
 use actix_web::{
     dev::{forward_ready, Service, ServiceRequest, ServiceResponse, Transform},
     web::Data,
@@ -147,12 +147,11 @@ where
                         .verify_access_token(app_state.get_ref(), access_token)
                         .await?;
 
-                    let authz_subject = app_state
-                        .authz_provider
-                        .subject_from_claims(&token_data.claims)?;
+                    let identity =
+                        resolve_identity(app_state.get_ref(), &token_data.claims).await?;
                     let access_context = app_state
                         .authz_provider
-                        .access_for_request(app_state.get_ref(), &authz_subject, org, app)
+                        .access_for_request(app_state.get_ref(), &identity.subject, org, app)
                         .await?;
 
                     if org.is_some() && access_context.organisation.is_none() {
@@ -167,16 +166,14 @@ where
                     }
 
                     req.extensions_mut().insert(AuthResponse {
-                        sub: authz_subject,
+                        sub: identity.subject,
                         authn_sub: token_data.claims.sub.clone(),
                         authn_iss: token_data.claims.iss.clone(),
                         authn_email: token_data.claims.email.clone(),
                         organisation: access_context.organisation,
                         application: access_context.application,
                         is_super_admin: access_context.is_super_admin,
-                        username: app_state
-                            .authz_provider
-                            .display_name_from_claims(&token_data.claims),
+                        username: identity.display_name,
                     });
                     service.call(req).await
                 }

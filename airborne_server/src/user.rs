@@ -16,6 +16,7 @@ use crate::{
     middleware::auth::{Auth, AuthResponse},
     organisation::{application::types::Application, Organisation},
     provider::authn::AuthnTokenClaims,
+    service_account::{is_service_account_email, resolve_identity},
     types as airborne_types,
     types::{ABError, AppState},
     user::types::*,
@@ -56,17 +57,17 @@ async fn auth_response_from_claims(
     claims: &AuthnTokenClaims,
     state: web::Data<AppState>,
 ) -> airborne_types::Result<AuthResponse> {
-    let subject = state.authz_provider.subject_from_claims(claims)?;
+    let identity = resolve_identity(state.get_ref(), claims).await?;
 
     Ok(AuthResponse {
-        sub: subject,
+        sub: identity.subject,
         authn_sub: claims.sub.clone(),
         authn_iss: claims.iss.clone(),
         authn_email: claims.email.clone(),
         organisation: None,
         application: None,
         is_super_admin: false,
-        username: state.authz_provider.display_name_from_claims(claims),
+        username: identity.display_name,
     })
 }
 
@@ -105,6 +106,11 @@ async fn create_user(
 ) -> airborne_types::Result<Json<User>> {
     ensure_signup_supported(state.get_ref())?;
     let req = req.into_inner();
+    if req.email.as_deref().is_some_and(is_service_account_email) {
+        return Err(ABError::BadRequest(
+            "Email domain is reserved for service accounts".to_string(),
+        ));
+    }
     info!("[CREATE_USER] Attempting to create user: {}", req.name);
 
     let token = state

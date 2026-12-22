@@ -39,6 +39,22 @@ pub struct AuthnTokenClaims {
     pub preferred_username: Option<String>,
     pub email: Option<String>,
     pub iss: Option<String>,
+    /// OAuth client the token was issued to. Providers name this claim
+    /// differently: `azp` (OIDC), `client_id` (RFC 9068), `cid` (Okta).
+    pub azp: Option<String>,
+    pub client_id: Option<String>,
+    pub cid: Option<String>,
+}
+
+impl AuthnTokenClaims {
+    /// The OAuth client ID the token was issued to, if the token carries one.
+    pub fn client_identifier(&self) -> Option<&str> {
+        [&self.azp, &self.client_id, &self.cid]
+            .into_iter()
+            .filter_map(|claim| claim.as_deref())
+            .map(str::trim)
+            .find(|value| !value.is_empty())
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -730,7 +746,31 @@ pub async fn refresh_access_token_common(
 
 #[cfg(test)]
 mod tests {
-    use super::rewrite_to_external_endpoint;
+    use super::{rewrite_to_external_endpoint, AuthnTokenClaims};
+
+    fn claims(json: serde_json::Value) -> AuthnTokenClaims {
+        serde_json::from_value(json).expect("valid claims")
+    }
+
+    #[test]
+    fn client_identifier_reads_each_provider_claim() {
+        let keycloak = claims(serde_json::json!({ "sub": "s", "azp": "ci-bot" }));
+        let rfc9068 = claims(serde_json::json!({ "sub": "s", "client_id": "ci-bot" }));
+        let okta = claims(serde_json::json!({ "sub": "s", "cid": "0oa123" }));
+        assert_eq!(keycloak.client_identifier(), Some("ci-bot"));
+        assert_eq!(rfc9068.client_identifier(), Some("ci-bot"));
+        assert_eq!(okta.client_identifier(), Some("0oa123"));
+    }
+
+    #[test]
+    fn client_identifier_prefers_azp_and_skips_blank_values() {
+        let both = claims(serde_json::json!({ "sub": "s", "azp": "a", "cid": "c" }));
+        let blank_azp = claims(serde_json::json!({ "sub": "s", "azp": " ", "cid": "c" }));
+        let none = claims(serde_json::json!({ "sub": "s", "email": "a@b.com" }));
+        assert_eq!(both.client_identifier(), Some("a"));
+        assert_eq!(blank_azp.client_identifier(), Some("c"));
+        assert_eq!(none.client_identifier(), None);
+    }
 
     #[test]
     fn rewrites_authorization_endpoint_to_external_issuer() {

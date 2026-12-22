@@ -180,6 +180,18 @@ pub mod hyperotaserver {
     }
 
     diesel::table! {
+        hyperotaserver.service_accounts (client_id) {
+            client_id -> Text,
+            name -> Text,
+            email -> Text,
+            description -> Text,
+            organisation -> Text,
+            created_by -> Text,
+            created_at -> Timestamptz,
+        }
+    }
+
+    diesel::table! {
         hyperotaserver.user_credentials (client_id) {
             client_id -> Uuid,
             username -> Text,
@@ -216,6 +228,7 @@ pub mod hyperotaserver {
         packages_v2,
         release_views,
         releases,
+        service_accounts,
         user_credentials,
         workspace_names,
     );

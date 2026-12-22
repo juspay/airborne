@@ -25,6 +25,7 @@ use log::info;
 use crate::{
     middleware::auth::{require_scope_name, AuthResponse},
     organisation::user::types::*,
+    service_account::is_service_account_email,
     types as airborne_types,
     types::{ABError, AppState},
 };
@@ -68,6 +69,13 @@ async fn organisation_add_user(
     let body = body.into_inner();
     let (organisation, auth) = get_org_context(&req).await?;
     let role_name = body.access.trim();
+
+    if is_service_account_email(&body.user) {
+        return Err(ABError::BadRequest(
+            "Service accounts are registered through the service accounts API, not added as users"
+                .to_string(),
+        ));
+    }
 
     state
         .authz_provider

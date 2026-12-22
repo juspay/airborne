@@ -3,6 +3,7 @@ pub mod types;
 use crate::{
     middleware::auth::{require_org_and_app, Auth, AuthResponse},
     run_blocking,
+    service_account::resolve_identity,
     token::types::*,
     types as airborne_types,
     types::{ABError, AppState, ListResponse},
@@ -155,9 +156,9 @@ async fn create_token_oauth(
             ABError::BadRequest("Invalid token".to_string())
         })?;
 
-    let oauth_subject = state
-        .authz_provider
-        .subject_from_claims(&token_data.claims)?;
+    let oauth_subject = resolve_identity(state.get_ref(), &token_data.claims)
+        .await?
+        .subject;
 
     if oauth_subject != auth_response.sub {
         log::error!("[CREATE TOKEN OAUTH] Subject mismatch");
