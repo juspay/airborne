@@ -25,6 +25,7 @@ use log::info;
 use crate::{
     middleware::auth::{require_scope_name, AuthResponse},
     organisation::user::types::*,
+    service_account::is_service_account_email,
     types as airborne_types,
     types::{ABError, AppState},
 };
@@ -52,6 +53,17 @@ async fn get_org_context(req: &HttpRequest) -> airborne_types::Result<(String, A
     Ok((org_name, auth))
 }
 
+/// A service account's organisation membership is owned by the service accounts
+/// API, which keeps it in step with the registration (and never makes it an owner).
+fn reject_service_account(user: &str) -> airborne_types::Result<()> {
+    if is_service_account_email(user) {
+        return Err(ABError::BadRequest(
+            "Service accounts are managed through the service accounts API".to_string(),
+        ));
+    }
+    Ok(())
+}
+
 #[authz(
     resource = "organisation_user",
     action = "create",
@@ -68,6 +80,7 @@ async fn organisation_add_user(
     let body = body.into_inner();
     let (organisation, auth) = get_org_context(&req).await?;
     let role_name = body.access.trim();
+    reject_service_account(&body.user)?;
 
     state
         .authz_provider
@@ -107,6 +120,7 @@ async fn organisation_update_user(
     let request = body.into_inner();
     let (org_name, auth) = get_org_context(&req).await?;
     let role_name = request.access.trim();
+    reject_service_account(&request.user)?;
 
     state
         .authz_provider
@@ -145,6 +159,7 @@ async fn organisation_remove_user(
 ) -> airborne_types::Result<Json<UserOperationResponse>> {
     let request = body.into_inner();
     let (org_name, auth) = get_org_context(&req).await?;
+    reject_service_account(&request.user)?;
 
     state
         .authz_provider
@@ -204,6 +219,7 @@ async fn organisation_transfer_ownership(
 ) -> airborne_types::Result<Json<UserOperationResponse>> {
     let target_user = body.user.clone();
     let (org_name, auth) = get_org_context(&req).await?;
+    reject_service_account(&target_user)?;
 
     state
         .authz_provider

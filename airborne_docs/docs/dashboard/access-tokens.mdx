@@ -65,3 +65,7 @@ To revoke access, choose the delete action on the token and confirm in the **Del
 :::tip
 Use a separate token per pipeline or developer so you can revoke one without disrupting the others, and rotate them periodically.
 :::
+
+:::note[Shared pipelines]
+A personal access token acts as the person who created it. For a pipeline that should keep working when that person leaves, use a [service account](/docs/dashboard/service-accounts) instead.
+:::

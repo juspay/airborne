@@ -9,7 +9,7 @@ Every authenticated call carries a bearer token:
 Authorization: Bearer <access_token>
 ```
 
-The server validates the token as an OIDC JWT: it must be signed with RS256/384/512, verify against the provider's JWKS, and have the right audience (`OIDC_CLIENT_ID`) and issuer. The caller's identity is the (lowercased) `email` claim. Tokens expire; the allowed clock skew is `OIDC_CLOCK_SKEW_SECS` (default 60s). See [Authentication configuration](/docs/server/configuration#authentication--oidc).
+The server validates the token as an OIDC JWT: it must be signed with RS256/384/512, verify against the provider's JWKS, and have the right audience (`OIDC_CLIENT_ID`) and issuer. The caller's identity is the (lowercased) `email` claim, except for tokens issued to a registered [service account](#3-service-accounts-client-credentials)'s client, which act as that service account. Tokens expire; the allowed clock skew is `OIDC_CLOCK_SKEW_SECS` (default 60s). See [Authentication configuration](/docs/server/configuration#authentication--oidc).
 
 There are three ways to obtain a token.
 
@@ -76,7 +76,22 @@ The response is a [`UserToken`](#the-usertoken-object). This is the `PostLogin` 
 
 Create, list, and revoke personal access tokens from the dashboard — see [Access tokens](/docs/dashboard/access-tokens).
 
-## 3. Current user
+## 3. Service accounts (client credentials)
+
+For automation that should not act as a person, register a **service account**: an OAuth client in your identity provider that uses the client credentials grant. The identity provider issues the token directly; Airborne never sees the client secret.
+
+```bash
+curl -s -X POST "<token_endpoint>" \
+  -d grant_type=client_credentials \
+  -d client_id="<client-id>" \
+  -d client_secret="<client-secret>"
+```
+
+The token must pass the same validation as any other token, including an `aud` that contains `OIDC_CLIENT_ID`. Airborne reads the client ID from the token's `azp`, `client_id` or `cid` claim and runs the request as the registered service account. There is no refresh token; request a new token when it expires.
+
+Register, list, change the role of and delete service accounts under `/api/service-accounts` (organisation-scoped). See [Service accounts](/docs/dashboard/service-accounts) for the client requirements and the full flow.
+
+## 4. Current user
 
 ```
 GET /api/users
