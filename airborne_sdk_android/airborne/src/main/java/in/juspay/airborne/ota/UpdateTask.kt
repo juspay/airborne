@@ -880,7 +880,8 @@ internal class UpdateTask(
                     val bytes = body.bytes()
                     val extracted: ByteArray =
                         if (!fromAirborne) {
-                            fileProviderService.hyperFileUtil.verifyFileForHyperSDK(bytes, filePathToSaveIn) ?: bytes
+                            fileProviderService.hyperFileUtil.verifyFileForHyperSDK(bytes, filePathToSaveIn)
+                                ?: return Result.Error()
                         } else {
                             bytes
                         }
