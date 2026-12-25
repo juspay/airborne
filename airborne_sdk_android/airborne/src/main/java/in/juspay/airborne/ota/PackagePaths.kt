@@ -38,4 +38,11 @@ object PackagePaths {
         }
         return path.split('/', '\\').none { it == ".." }
     }
+
+    /**
+     * [isPackageRelativePath] for the path Workspace.open actually opens: it trims spaces and '/'
+     * from both ends, so a leading '/' keeps working and only paths that leave are refused.
+     */
+    @JvmStatic
+    fun staysInsidePackage(path: String): Boolean = isPackageRelativePath(path.trim(' ', '/'))
 }
