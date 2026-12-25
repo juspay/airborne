@@ -370,10 +370,11 @@ async fn create_package(
     // remove this tag package from redis cache if exists
     if let Some(pkg_tag) = request.tag.clone() {
         if let Some(ref cache) = state.redis_cache {
-            let cache_key = cache.key(
+            let cache_key = cache.key_high_cardinality(
                 &organisation,
                 &application,
-                &["package", &format!("tag:{}", &pkg_tag)],
+                "package",
+                &[&format!("tag:{}", &pkg_tag)],
             );
             let _ = cache.del(&cache_key).await;
         }
@@ -414,7 +415,8 @@ async fn get_package(
 
     let package = match state.redis_cache {
         Some(ref cache) => {
-            let cache_key = cache.key(&organisation, &application, &["package", &package_id]);
+            let cache_key =
+                cache.key_high_cardinality(&organisation, &application, "package", &[&package_id]);
 
             const WEEK: usize = 7 * 24 * 60 * 60; // 604800
 
